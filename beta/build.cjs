@@ -1,9 +1,11 @@
 const fs=require("fs"),p=require("path");
 const root=p.join(__dirname,"..");
 let html=fs.readFileSync(p.join(__dirname,"src.html"),"utf8");
+const css=fs.readFileSync(p.join(__dirname,"style.css"),"utf8");
 const an=fs.readFileSync(p.join(root,"analyzer.js"),"utf8");
 const sample=fs.readFileSync(p.join(root,"sample","sample_pc.txt"),"utf8");
 const sj=JSON.stringify(sample).replace(/</g,"\u003c");
+html=html.replace("/*@@CSS@@*/",()=>css);
 html=html.replace("/*@@ANALYZER@@*/",()=>an+"\nwindow.SAMPLE_TXT="+sj+";");
 html=html.replace('const r = await fetch("sample.txt"); loadText(await r.text(), "sample");',()=>'loadText(window.SAMPLE_TXT, "sample");');
 if(html.includes("fetch(")) throw new Error("fetch left");
