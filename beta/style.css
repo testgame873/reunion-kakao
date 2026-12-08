@@ -8,7 +8,7 @@
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
 html{-webkit-text-size-adjust:100%}
-body{background:var(--paper);color:var(--ink);font:15px/1.65 "Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Segoe UI","Noto Sans KR",sans-serif;-webkit-font-smoothing:antialiased;font-feature-settings:"ss01";overflow-x:clip;word-break:keep-all}
+body{background:var(--paper);color:var(--ink);font:15px/1.65 var(--font),"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Segoe UI","Noto Sans KR",sans-serif;-webkit-font-smoothing:antialiased;font-feature-settings:"ss01";overflow-x:clip;word-break:keep-all}
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer}button:disabled{cursor:default}
 :focus-visible{outline:2px solid var(--ink);outline-offset:2px}
@@ -277,3 +277,24 @@ body::after{right:-25vw;bottom:-35vh;width:90vw;height:70vh;border-radius:60% 40
   .intro.slide .sub{font-size:13px}
   .hint{justify-content:center;text-align:left}
 }
+
+/* ---------- 글꼴 (설정에서 선택) ---------- */
+@font-face{font-family:"HSYuji";src:url("fonts/yuji.woff") format("woff");font-display:swap}
+@font-face{font-family:"KyoboHand";src:url("fonts/kyobo.woff") format("woff");font-display:swap}
+:root{--font:"HSYuji"}
+html[data-font="kyobo"]{--font:"KyoboHand"}
+html[data-font="yuji"] body{font-size:16px}
+html[data-font="kyobo"] body{font-size:16.5px}
+/* ---------- 설정 버튼 ---------- */
+.gear{position:fixed;top:10px;right:12px;z-index:40;width:40px;height:40px;border-radius:999px;border:1px solid var(--line);background:color-mix(in srgb,var(--white,#fff) 85%,transparent);backdrop-filter:blur(6px);display:grid;place-items:center;cursor:pointer;color:var(--mut);transition:color .2s,transform .3s}
+.gear:hover,.gear[aria-expanded="true"]{color:var(--rose);transform:rotate(30deg)}
+.gear svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round}
+.setp{position:fixed;top:58px;right:12px;z-index:40;width:min(260px,calc(100vw - 24px));background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:0 12px 32px rgba(80,40,48,.12)}
+.setp-h{margin:0 0 8px;font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--mut);font-family:"Pretendard Variable",Pretendard,sans-serif}
+.fonts{display:grid;gap:6px}
+.fo{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#fff;cursor:pointer}
+.fo b{font-size:19px;font-weight:400;color:var(--ink)}
+.fo span{font-size:14px;color:var(--mut)}
+.fo[aria-checked="true"]{border-color:var(--rose);background:var(--soft)}
+.fo:focus-visible,.gear:focus-visible{outline:2px solid var(--rose);outline-offset:2px}
+@media (max-width:760px){.top .in{padding-right:64px}}

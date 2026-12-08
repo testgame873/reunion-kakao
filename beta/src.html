@@ -10,6 +10,14 @@
 <style>/*@@CSS@@*/</style>
 </head>
 <body class="home">
+<button class="gear" id="b-set" aria-label="설정" aria-expanded="false" aria-controls="setp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4Z"/><path d="M19.4 13.5a7.6 7.6 0 0 0 0-3l2-1.6-2-3.4-2.4 1a7.6 7.6 0 0 0-2.6-1.5L14 2.5h-4l-.4 2.5A7.6 7.6 0 0 0 7 6.5l-2.4-1-2 3.4 2 1.6a7.6 7.6 0 0 0 0 3l-2 1.6 2 3.4 2.4-1a7.6 7.6 0 0 0 2.6 1.5l.4 2.5h4l.4-2.5a7.6 7.6 0 0 0 2.6-1.5l2.4 1 2-3.4Z"/></svg></button>
+<div class="setp" id="setp" hidden role="dialog" aria-label="설정">
+<p class="setp-h">글꼴</p>
+<div class="fonts" role="radiogroup" aria-label="글꼴">
+<button class="fo" role="radio" data-font="yuji" style="font-family:HSYuji"><b>HS유지체</b><span>여리고 낭만적인 손글씨</span></button>
+<button class="fo" role="radio" data-font="kyobo" style="font-family:KyoboHand"><b>교보 손글씨</b><span>단정한 손글씨</span></button>
+</div>
+</div>
 <header class="top">
 <div class="in"><button class="mark" id="b-logo" aria-label="처음으로"><svg viewBox="0 0 120 110" aria-hidden="true"><path d="M60 22c-26 0-46 15-46 35 0 11 6 21 16 27l-6 16 19-11c5 2 11 3 17 3 26 0 46-15 46-35S86 22 60 22z" fill="none" stroke="#c98d96" stroke-width="7" stroke-linejoin="round"/><path d="M60 71c-11-8-18-14-18-21 0-5 4-9 9-9 4 0 7 2 9 5 2-3 5-5 9-5 5 0 9 4 9 9 0 7-7 13-18 21z" fill="#b06f79"/><path d="M92 6l-5 12M104 14l-10 7" stroke="#b06f79" stroke-width="5" stroke-linecap="round"/></svg>토키</button><span class="beta">BETA</span><span class="steps" id="steps"></span></div>
 <div class="prog" aria-hidden="true"><i id="prog"></i></div>
@@ -226,6 +234,24 @@ function go(id) {
   if (id === "s-res") drawTemp();
 }
 $("b-logo").onclick = () => go("s-home");
+
+// ---------- 설정: 글꼴 ----------
+const FONTS = ["yuji", "kyobo"];
+function setFont(f) {
+  if (!FONTS.includes(f)) f = FONTS[0];
+  document.documentElement.dataset.font = f;
+  document.querySelectorAll(".fo").forEach((b) => b.setAttribute("aria-checked", String(b.dataset.font === f)));
+  try { localStorage.setItem("toki-font", f); } catch (e) {}
+}
+let savedFont = ""; try { savedFont = localStorage.getItem("toki-font") || ""; } catch (e) {}
+setFont(savedFont);
+document.querySelectorAll(".fo").forEach((b) => (b.onclick = () => setFont(b.dataset.font)));
+const setp = $("setp"), bset = $("b-set");
+const openSet = (on) => { setp.hidden = !on; bset.setAttribute("aria-expanded", String(on)); };
+bset.onclick = (e) => { e.stopPropagation(); openSet(setp.hidden); };
+document.addEventListener("click", (e) => { if (!setp.hidden && !setp.contains(e.target)) openSet(false); });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !setp.hidden) { openSet(false); bset.focus(); } });
+
 // 첫 화면: 로고 등장(약 1.75초) → 1초 뒤 옆으로 밀리며 상태 선택 → 고르면 카톡/타로
 const STATUS = {
   crush: { label: "짝사랑", kt: "카톡으로 그 사람 마음 보기", kp: "그 사람과의 대화에서 답장 속도, 먼저 말 건 비율, 말투 온도를 계산해 나에게 마음이 있는지 신호를 보여드려요.", tp: "그 사람을 떠올리며 직접 뽑은 카드 세 장으로 지금 그 사람 마음과 다가가는 법을 읽어드려요." },
