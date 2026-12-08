@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>카톡 재회분석 베타</title>
+<meta name="claude:search" content="카카오톡 대화 내보내기 파일이나 캡처를 올리면 브라우저에서 대화 온도와 신호를 계산해 재회 가능성 구간을 보여주고, 직접 섞어 뽑는 속마음 타로와 AI 리포트, 상담 코드까지 이어지는 베타 웹앱. 카톡 노란 화면의 모바일 앱처럼 생겼고 샘플 대화로 바로 체험할 수 있다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday: 새벽에 혼자 여는 앱, 다정하고 솔직하게
+   IDEA 카톡 대화방 그 자체: 노란 상단, 말풍선, 하단 입력줄 같은 버튼
+   PICTURE 결과의 대화 온도 그래프와 가능성 눈금, 타로 카드 펼침
+   COLOUR 카톡 노랑 #fee500 면, 먹색, 장미 #c8325a(상대), 남색 #2b4fc4(나), 타로는 밤색 #1d1b3a
+   TYPE Noto Sans KR 900 제목 + Noto Sans KR 본문
+   LAYOUT 모바일 한 열 최대 720px, 상단 단계 표시, 화면마다 아래 고정 버튼 */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121417);--ink:light-dark(#16181d,#e9eaee);--mut:light-dark(#5b606b,#a3a8b3);--rule:light-dark(#e3e5ea,#2b2f36);--soft:light-dark(#f4f5f7,#1b1e23);--y:#fee500;--yt:#191600;--you:light-dark(#c8325a,#ff6f93);--me:light-dark(#2b4fc4,#7d9bff);--ok:light-dark(#1d7a3e,#6fd394);--night:#1d1b3a;--gold:#e8c66a;--chat:light-dark(#b2c7d9,#2a3440)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip;word-break:keep-all}
+button,input,select{font:inherit;color:inherit}
+.top{background:var(--y);color:var(--yt);padding:14px max(16px,4vw) 12px}
+.top .in{max-width:720px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.top b{font-weight:900;font-size:17px}
+.top small{font-size:13px;font-weight:700;background:var(--yt);color:var(--y);padding:2px 8px;border-radius:999px}
+.steps{display:flex;gap:4px;max-width:720px;margin:10px auto 0}
+.steps i{flex:1;height:4px;border-radius:2px;background:rgba(0,0,0,.15)}
+.steps i.on{background:var(--yt)}
+main{max-width:720px;margin:0 auto;padding:22px max(16px,4vw) 110px}
+h1{font-size:clamp(28px,7vw,40px);line-height:1.15;letter-spacing:-.02em;font-weight:900;margin:6px 0 12px;text-wrap:balance}
+h2{font-size:24px;line-height:1.25;font-weight:900;margin:0 0 8px;text-wrap:balance}
+h3{font-size:17px;margin:18px 0 6px}
+p{margin:0 0 12px}
+.mut{color:var(--mut);font-size:14px}
+.scr{display:none}.scr.on{display:block}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:10px 18px;border-radius:12px;border:0;background:var(--yt);color:var(--y);font-weight:700;cursor:pointer;text-decoration:none}
+:root[data-theme=dark] .btn,.btn{background:light-dark(var(--yt),var(--y));color:light-dark(var(--y),var(--yt))}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--rule)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn:focus-visible,.chip:focus-within,.tc:focus-visible{outline:3px solid var(--me);outline-offset:2px}
+.dock{position:fixed;left:0;right:0;bottom:0;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(6px);border-top:1px solid var(--rule);padding:10px max(16px,4vw) calc(10px + env(safe-area-inset-bottom,0px))}
+.dock .in{max-width:720px;margin:0 auto;display:flex;gap:8px}
+.dock .btn{flex:1}
+.hero{background:var(--y);color:var(--yt);border-radius:22px;padding:34px 22px 30px;text-align:center;margin-top:4px}
+.kick{font-size:14px;font-weight:700;margin:0 0 6px;opacity:.75}
+.brand{font-size:clamp(46px,13vw,72px);line-height:1;letter-spacing:-.03em;margin:0 0 14px}
+.tag{font-size:17px;margin:0;line-height:1.55}
+.entry{display:grid;gap:12px;margin-top:16px}
+@media(min-width:560px){.entry{grid-template-columns:1fr 1fr}}
+.ent{display:grid;grid-template-columns:48px minmax(0,1fr);column-gap:12px;text-align:left;align-items:start;border-radius:18px;padding:18px 16px;border:0;cursor:pointer;min-height:120px}
+.ent .ei{grid-row:span 3;width:48px;height:48px;border-radius:14px;display:grid;place-items:center}
+.ent .ei svg{width:30px;height:30px}
+.ent b{font-size:18px;font-weight:900;line-height:1.3}
+.ent small{font-size:14px;line-height:1.45;margin-top:4px;opacity:.85}
+.ent i{font-style:normal;font-size:13px;font-weight:700;margin-top:8px}
+.ent.kakao{background:var(--soft);color:var(--ink);border:2px solid var(--yt)}
+:root .ent.kakao{border-color:light-dark(var(--yt),var(--y))}
+.ent.kakao .ei{background:var(--y);color:var(--yt)}
+.ent.tarot-e{background:var(--night);color:#f3eede}
+.ent.tarot-e .ei{background:#2c2856;color:var(--gold)}
+.ent.tarot-e i{color:var(--gold)}
+.ent:hover{transform:translateY(-2px)}.ent{transition:transform .15s}
+.ent:focus-visible{outline:3px solid var(--me);outline-offset:3px}
+body.home .dock,body.home .steps{display:none}
+body.home main{padding-bottom:40px}
+.chatdemo{background:var(--chat);border-radius:16px;padding:14px;margin:16px 0}
+.bub{max-width:78%;padding:8px 12px;border-radius:14px;margin:6px 0;font-size:15px;width:fit-content;color:#16181d}
+.bub.l{background:#fff;border-top-left-radius:4px}
+.bub.r{background:var(--y);margin-left:auto;border-top-right-radius:4px}
+.bub small{display:block;font-size:12px;color:#5b606b}
+.prom{list-style:none;padding:0;margin:14px 0}
+.prom li{padding:10px 0 10px 34px;border-bottom:1px solid var(--rule);position:relative;font-size:15px}
+.prom li::before{content:"";position:absolute;left:4px;top:15px;width:16px;height:10px;border-left:3px solid var(--ok);border-bottom:3px solid var(--ok);transform:rotate(-45deg)}
+details{border:1px solid var(--rule);border-radius:12px;padding:12px 14px;margin:10px 0}
+summary{cursor:pointer;font-weight:700}
+details ol{padding-left:1.2em;margin:8px 0 0;font-size:15px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;background:var(--soft);border-radius:12px;padding:4px;margin:12px 0}
+.tabs button{border:0;background:transparent;border-radius:9px;min-height:44px;font-weight:700;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--bg);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.drop{display:block;border:2px dashed var(--rule);border-radius:14px;padding:22px;text-align:center;cursor:pointer;background:var(--soft)}
+.drop.over{border-color:var(--me)}
+.drop input{display:block;margin:10px auto 0;font-size:16px;max-width:100%}
+.field{margin:16px 0}
+.field>label,.field>.lb{display:block;font-weight:700;margin-bottom:6px;font-size:15px}
+select,input[type=date]{width:100%;min-height:48px;border:1.5px solid var(--rule);border-radius:10px;padding:8px 12px;background:var(--bg);font-size:16px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{position:relative}
+.chip input{position:absolute;opacity:0;inset:0;cursor:pointer}
+.chip span{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;border-radius:999px;border:1.5px solid var(--rule);font-size:15px}
+.chip input:checked+span{background:var(--y);color:var(--yt);border-color:var(--yt);font-weight:700}
+.agree{display:flex;gap:10px;align-items:flex-start;font-size:14px;background:var(--soft);border-radius:12px;padding:12px}
+.agree input{width:22px;height:22px;flex:none;margin-top:1px}
+.info{background:var(--soft);border-radius:12px;padding:12px 14px;font-size:15px;margin:10px 0}
+.err{color:var(--you);font-weight:700;font-size:15px}
+.gauge{margin:14px 0 6px}
+.gauge .bar{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;position:relative}
+.gauge .bar div{height:14px;border-radius:7px;background:var(--soft)}
+.gauge .bar div.on{background:var(--c)}
+.gauge .lab{display:grid;grid-template-columns:repeat(3,1fr);font-size:13px;color:var(--mut);margin-top:4px}
+.gauge .lab span:nth-child(2){text-align:center}.gauge .lab span:last-child{text-align:right}
+.band-t{font-size:clamp(30px,8vw,44px);font-weight:900;line-height:1.1;color:var(--c)}
+.fig{position:relative;height:240px;margin:8px 0}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{paint-order:stroke;stroke:var(--bg);stroke-width:4px;font-family:inherit}
+.legend{display:flex;gap:16px;font-size:14px;color:var(--mut)}
+.legend i{display:inline-block;width:16px;height:4px;border-radius:2px;background:var(--c);margin-right:6px;vertical-align:4px}
+.sig{list-style:none;padding:0;margin:8px 0}
+.sig li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;padding:10px 0;border-bottom:1px solid var(--rule)}
+.sig .ic{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:15px;color:#fff;margin-top:2px}
+.sig .pos .ic{background:var(--ok)}.sig .neg .ic{background:var(--you)}.sig .neu .ic{background:var(--mut)}
+.sig b{display:block;font-size:15px}
+.sig small{display:block;color:var(--mut);font-size:14px}
+.lock{position:relative;margin-top:6px}
+.lock ul{filter:blur(5px);pointer-events:none;user-select:none}
+.lock .ov{position:absolute;inset:0;display:grid;place-items:center;text-align:center;font-weight:700}
+.lock .ov span{background:var(--bg);border:1px solid var(--rule);border-radius:999px;padding:6px 14px;font-size:14px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;margin-top:8px}
+th,td{padding:8px 6px;border-bottom:1px solid var(--rule);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+th:first-child,td:first-child{text-align:left;white-space:normal}
+th{font-weight:700;border-bottom:2px solid var(--ink)}
+.tarot{background:var(--night);color:#f3eede;border-radius:18px;padding:18px 14px;margin:14px 0}
+.tarot .mut{color:#b9b3d6}
+.deck{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:14px 0}
+@media(min-width:560px){.deck{grid-template-columns:repeat(8,minmax(0,1fr))}}
+.tc{aspect-ratio:2/3;border-radius:8px;border:1.5px solid var(--gold);cursor:pointer;padding:0;background:repeating-linear-gradient(45deg,#2c2856 0 6px,#25224a 6px 12px);position:relative;transition:transform .25s}
+.tc::after{content:"";position:absolute;inset:22% 22%;border:1.5px solid var(--gold);border-radius:50%;opacity:.7}
+.tc.pick{transform:translateY(-6px);box-shadow:0 0 0 3px var(--y)}
+.tc.used{opacity:.25;cursor:default}
+.deck.shuf .tc{animation:sh .7s ease}
+@keyframes sh{30%{transform:translate(var(--dx),var(--dy)) rotate(var(--r))}}
+@media(prefers-reduced-motion:reduce){.deck.shuf .tc{animation:none}.tc{transition:none}}
+.spread{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+.face{aspect-ratio:2/3;border-radius:10px;border:2px solid var(--gold);background:linear-gradient(#2a2650,#191733);display:grid;grid-template-rows:auto 1fr auto;padding:8px 6px;text-align:center}
+.face.rev .sym{transform:rotate(180deg)}
+.face .no{font-size:14px;color:var(--gold);font-weight:700}
+.face .sym{display:grid;place-items:center}
+.face .sym svg{width:70%;height:auto}
+.face .nm{font-size:14px;font-weight:700;line-height:1.25}
+.face .nm small{display:block;font-size:12px;color:#b9b3d6;font-weight:500}
+.slot{font-size:13px;color:#b9b3d6;text-align:center;margin-bottom:4px}
+.empty{aspect-ratio:2/3;border-radius:10px;border:1.5px dashed #57528a;display:grid;place-items:center;font-size:13px;color:#8d87b8;text-align:center;padding:6px}
+.read{background:#26234a;border-radius:12px;padding:12px 14px;margin-top:12px;font-size:15px}
+.read b{color:var(--gold)}
+.ai{white-space:pre-wrap;background:var(--soft);border-radius:12px;padding:14px;font-size:15px;margin:10px 0}
+.tarot .ai{background:#26234a}
+.act{counter-reset:a;list-style:none;padding:0;margin:8px 0}
+.act li{position:relative;padding:4px 0 12px 38px}
+.act li::before{counter-increment:a;content:counter(a);position:absolute;left:0;top:4px;width:26px;height:26px;border-radius:50%;background:var(--y);color:var(--yt);font-weight:900;display:grid;place-items:center;font-size:14px}
+.quote{border-left:4px solid var(--y);padding:6px 12px;margin:8px 0;background:var(--soft);border-radius:0 10px 10px 0;font-size:15px}
+.code{font-size:30px;font-weight:900;letter-spacing:.08em;text-align:center;background:var(--y);color:var(--yt);border-radius:14px;padding:14px;margin:12px 0}
+.price td,.price th{white-space:normal}
+.price td:last-child{white-space:nowrap}
+.foot{font-size:13px;color:var(--mut);margin-top:26px;border-top:1px solid var(--rule);padding-top:12px}
+</style>
+</head>
+<body>
+<header class="top">
+<div class="in"><b>다시, 우리</b><small>베타</small></div>
+<div class="steps" id="steps" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+</header>
+
+<main>
+<!-- 1. 시작 -->
+<section class="scr on" id="s-home">
+<div class="hero">
+<p class="kick">카톡 재회분석 · 속마음 타로</p>
+<h1 class="brand">다시, 우리</h1>
+<p class="tag">헤어진 그 사람, 다시 만날 수 있을까요?<br>대화 기록과 타로로 같이 봐드릴게요.</p>
+</div>
+<div class="entry">
+<button class="ent kakao" id="e-kakao"><span class="ei" aria-hidden="true"><svg viewBox="0 0 40 40"><path d="M20 7C11.7 7 5 12.3 5 18.8c0 4.2 2.8 7.9 7 10l-1.5 5.6 6.3-4.1c1 .2 2.1.3 3.2.3 8.3 0 15-5.3 15-11.8S28.3 7 20 7z" fill="currentColor"/></svg></span><b>카톡으로 재회 가능성 보기</b><small>대화 파일이나 캡처를 올리면 답장 속도·선톡·말투 온도로 분석해요</small><i>무료 · 약 1분</i></button>
+<button class="ent tarot-e" id="e-tarot"><span class="ei" aria-hidden="true"><svg viewBox="0 0 40 40"><rect x="10" y="5" width="20" height="30" rx="3" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M20 12l2.2 5 5.3.4-4 3.4 1.3 5.2-4.8-2.9-4.8 2.9 1.3-5.2-4-3.4 5.3-.4z" fill="currentColor"/></svg></span><b>그 사람 속마음 타로</b><small>그 사람을 떠올리며 카드를 직접 섞고 3장을 골라요</small><i>무료 · 하루 1회</i></button>
+</div>
+<h3 style="margin-top:28px">카톡 분석은 이렇게 보여드려요</h3>
+<div class="chatdemo" aria-hidden="true">
+<div class="bub l">잘 지내?<small>상대 · 이별 21일 뒤</small></div>
+<div class="bub r">응 그럭저럭. 너는?</div>
+<div class="bub l">나도 그냥 그래ㅎㅎ 갑자기 생각나서</div>
+</div>
+<ul class="prom">
+<li>카톡 원문은 이 브라우저 안에서만 계산하고 저장하지 않아요</li>
+<li>AI 해석을 누를 때만 이름·번호를 가린 발췌가 Claude에게 전달돼요</li>
+<li>대화 기록으로 본 경향이며 결과를 보장하지 않아요</li>
+</ul>
+<details><summary>카톡 대화 내보내기 방법</summary>
+<ol>
+<li><b>PC</b>: 대화방 열기 → 오른쪽 위 메뉴(≡) → 대화 내용 → 대화 내보내기 → .txt 저장</li>
+<li><b>안드로이드</b>: 대화방 → 오른쪽 위 ≡ → 설정(톱니) → 대화 내용 내보내기 → 텍스트만 보내기</li>
+<li><b>아이폰</b>: 대화방 → 오른쪽 위 ≡ → 설정(톱니) → 대화 내용 내보내기 → 텍스트 메시지만 → 파일 앱에 저장</li>
+<li>파일 내보내기가 어려우면 캡처 이미지로도 돼요(최대 장수는 화면에서 안내)</li>
+</ol></details>
+<p class="mut">베타 기간에는 상세 리포트까지 무료예요. 결과는 새로고침하면 사라져요.</p>
+</section>
+
+<!-- 2. 업로드 -->
+<section class="scr" id="s-up">
+<h2>대화를 올려주세요</h2>
+<div class="tabs" role="tablist">
+<button role="tab" id="t-file" aria-selected="true">대화 파일</button>
+<button role="tab" id="t-cap" aria-selected="false">캡처 이미지</button>
+</div>
+<div id="p-file">
+<label class="drop" id="drop">카톡 내보내기 파일(.txt, .csv)을 고르거나 여기로 끌어다 놓으세요
+<input type="file" id="f-file" accept=".txt,.csv,text/plain,text/csv"></label>
+<p class="mut" style="margin-top:8px">파일이 없으면 <button class="btn ghost" id="b-sample" style="min-height:36px;padding:4px 12px">샘플 대화로 체험</button> (가상 인물의 대화예요)</p>
+</div>
+<div id="p-cap" hidden>
+<label class="drop">카톡 캡처 이미지를 골라주세요(위에서 아래 순서대로)
+<input type="file" id="f-cap" accept="image/*" multiple></label>
+<p class="mut" id="cap-note" style="margin-top:8px">캡처는 Claude가 글자를 읽어서 대화로 바꿔요. 보이는 구간만 분석돼서 파일보다 덜 정확해요.</p>
+<button class="btn ghost" id="b-cap" disabled>캡처 읽기</button>
+<div class="ai" id="cap-out" hidden></div>
+</div>
+<div id="parsed" hidden>
+<div class="info" id="p-sum"></div>
+<div class="field"><span class="lb">이 중에 나는 누구예요?</span><div class="chips" id="who"></div></div>
+<div class="field"><label for="i-len">교제 기간</label>
+<select id="i-len"><option value="">선택 안 함</option><option>3개월 미만</option><option>3개월~1년</option><option>1~3년</option><option>3년 이상</option></select></div>
+<div class="field"><label for="i-date">헤어진 날짜 <span class="mut">(비우면 대화에서 찾아요)</span></label><input type="date" id="i-date"></div>
+<div class="field"><span class="lb">누가 이별을 말했나요?</span><div class="chips">
+<label class="chip"><input type="radio" name="ended" value="me"><span>내가</span></label>
+<label class="chip"><input type="radio" name="ended" value="other"><span>상대가</span></label>
+<label class="chip"><input type="radio" name="ended" value="" checked><span>애매해요</span></label></div></div>
+<div class="field"><label for="i-last">마지막 연락</label>
+<select id="i-last"><option value="">선택 안 함</option><option>1주 안</option><option>1달 안</option><option>1~3달 전</option><option>3달 넘음</option><option>차단 상태</option></select></div>
+<label class="agree"><input type="checkbox" id="i-ok"><span>대화에 상대방 정보가 들어 있다는 걸 알고, 재회 분석에만 쓰는 데 동의해요. 원문은 저장되지 않아요.</span></label>
+<p class="err" id="up-err" hidden></p>
+</div>
+</section>
+
+<!-- 3. 무료 결과 -->
+<section class="scr" id="s-res">
+<p class="mut" id="r-range"></p>
+<div id="r-band"></div>
+<div class="gauge" id="r-gauge"><div class="bar"><div></div><div></div><div></div></div><div class="lab"><span>쉽지 않음</span><span>조건부 가능</span><span>가능성 있음</span></div></div>
+<p class="mut">대화 기록으로 본 경향이며 결과를 보장하지 않아요.</p>
+<h3>대화 온도</h3>
+<div class="legend"><span style="--c:var(--you)"><i></i><span id="lg-o">상대</span></span><span style="--c:var(--me)"><i></i>나</span></div>
+<div class="fig"><svg id="temp" role="img" aria-label="월별 대화 온도 그래프"></svg></div>
+<p class="mut" id="temp-note">온도 = 하루 메시지 수 + 웃음·이모티콘·애정 표현 + 답장 속도, 각자의 최고치를 100으로 본 값</p>
+<h3>가장 큰 신호</h3>
+<ul class="sig" id="r-top"></ul>
+<div class="lock" id="r-lock"><ul class="sig" id="r-rest"></ul><div class="ov"><span id="r-lockt"></span></div></div>
+</section>
+
+<!-- 4. 타로 -->
+<section class="scr" id="s-tar">
+<h2>그 사람 속마음 타로</h2>
+<p>그 사람을 떠올리면서 카드를 섞고, 마음이 가는 카드 세 장을 골라주세요.</p>
+<div class="tarot">
+<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="b-shuf" style="background:var(--gold);color:#1d1b3a">카드 섞기</button><span class="mut" id="t-hint" style="align-self:center">섞은 뒤 3장을 골라요</span></div>
+<div class="deck" id="deck"></div>
+<div class="spread" id="spread"></div>
+<div id="t-read"></div>
+<div id="t-aiw" hidden><button class="btn" id="b-tai" style="background:var(--gold);color:#1d1b3a;margin-top:12px">카톡 결과와 엮어서 해석 듣기</button><div class="ai" id="t-ai" hidden></div></div>
+</div>
+</section>
+
+<!-- 5. 리포트 -->
+<section class="scr" id="s-rep">
+<h2>상세 리포트</h2>
+<p class="mut">베타 기간 무료 · 정식 버전에서는 유료 상품이에요</p>
+<h3>전체 신호</h3>
+<ul class="sig" id="rp-sig"></ul>
+<h3>상대 지표 변화</h3>
+<div class="scroll"><table id="rp-tab"></table></div>
+<h3>AI 해석과 다음 행동</h3>
+<p class="mut" id="rp-aiinfo"></p>
+<button class="btn" id="b-rai">AI 해석 받기</button>
+<div id="rp-ai"></div>
+</section>
+
+<!-- 6. 상담 -->
+<section class="scr" id="s-con">
+<h2>카카오 채널 상담으로 이어가기</h2>
+<p>상담 코드를 보내주시면 상담사가 리포트를 먼저 읽고 시작해요. 처음부터 다시 설명하지 않아도 돼요.</p>
+<div class="code" id="c-code"></div>
+<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn ghost" id="b-copy">상담 코드와 리포트 요약 복사</button></div>
+<p class="mut" id="c-msg" style="margin-top:8px"></p>
+<div class="info">베타에서는 리포트가 서버에 저장되지 않아요. 복사한 요약을 카카오 채널에 붙여넣어 주세요. 카카오 채널은 개설 후 연결돼요.</div>
+<h3>상담 가격(초안)</h3>
+<div class="scroll"><table class="price">
+<tr><th>상품</th><th>내용</th><th>가격</th></tr>
+<tr><td>채팅 상담 15분</td><td>리포트 기반, 총액 확정</td><td>15,000원</td></tr>
+<tr><td>채팅 상담 30분</td><td>리포트 기반, 총액 확정</td><td>29,000원</td></tr>
+<tr><td>재회 컨설팅 2주</td><td>진단 → 지침 → 애프터 1회</td><td>99,000원</td></tr>
+<tr><td>재회 컨설팅 4주</td><td>지침 + 상황별 대응, 애프터 3회</td><td>190,000원</td></tr>
+</table></div>
+<p class="mut">첫 3분 안에 맞지 않으면 전액 환불(정식 버전 정책 초안)</p>
+<p class="foot">카톡 재회분석 베타 · 결과는 대화 기록으로 본 경향이며 보장하지 않아요 · 샘플 대화는 가상 인물</p>
+</section>
+</main>
+
+<nav class="dock"><div class="in"><button class="btn ghost" id="b-back" hidden>이전</button><button class="btn" id="b-next">카톡 올리고 무료로 보기</button></div></nav>
+
+<script>
+/*@@ANALYZER@@*/
+</script>
+<script>
+{
+const A = window.KakaoAnalyzer;
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const S = { msgs: null, parts: [], me: null, res: null, cards: [], picks: [], code: "", aiReport: null, source: "file" };
+// 두 갈래: 카톡으로 시작 / 타로로 시작. 어느 쪽이든 결국 리포트·상담으로 모인다
+const FLOWS = {
+  kakao: ["s-home", "s-up", "s-res", "s-tar", "s-rep", "s-con"],
+  tarot: ["s-home", "s-tar", "s-up", "s-res", "s-rep", "s-con"],
+};
+const TO = { "s-up": "카톡으로 재회 가능성도 보기", "s-res": "분석하기", "s-tar": "그 사람 속마음 타로 뽑기", "s-rep": "상세 리포트 보기", "s-con": "상담으로 이어가기" };
+let ORDER = FLOWS.kakao;
+let cur = "s-home";
+
+function go(id) {
+  cur = id;
+  document.body.classList.toggle("home", id === "s-home");
+  for (const s of document.querySelectorAll(".scr")) s.classList.toggle("on", s.id === id);
+  const i = ORDER.indexOf(id);
+  [...$("steps").children].forEach((e, k) => e.classList.toggle("on", k <= i));
+  $("b-back").hidden = i === 0;
+  const nx = ORDER[i + 1];
+  $("b-next").textContent = cur === "s-up" ? "분석하기" : nx ? TO[nx] : "처음으로";
+  if (id === "s-rep") renderReport();
+  if (id === "s-con") renderConsult();
+  if (id === "s-tar") $("b-tai").textContent = S.res ? "카톡 결과와 엮어서 해석 듣기" : "카드 해석 듣기";
+  updateNext();
+  window.scrollTo(0, 0);
+  if (id === "s-res") drawTemp();
+}
+$("e-kakao").onclick = () => { ORDER = FLOWS.kakao; go("s-up"); };
+$("e-tarot").onclick = () => { ORDER = FLOWS.tarot; go("s-tar"); };
+function updateNext() {
+  let ok = true;
+  if (cur === "s-up") ok = !!(S.msgs && S.me && $("i-ok").checked);
+  if (cur === "s-tar") ok = S.picks.length === 3;
+  $("b-next").disabled = !ok;
+}
+$("b-back").onclick = () => go(ORDER[Math.max(0, ORDER.indexOf(cur) - 1)]);
+$("b-next").onclick = () => {
+  if (cur === "s-up") return runAnalysis();
+  const nx = ORDER[ORDER.indexOf(cur) + 1];
+  go(nx || "s-home");
+};
+
+// ---------- 업로드 ----------
+function tab(cap) {
+  $("t-file").setAttribute("aria-selected", !cap); $("t-cap").setAttribute("aria-selected", cap);
+  $("p-file").hidden = cap; $("p-cap").hidden = !cap;
+}
+$("t-file").onclick = () => tab(false); $("t-cap").onclick = () => tab(true);
+const drop = $("drop");
+drop.addEventListener("dragover", (e) => { e.preventDefault(); drop.classList.add("over"); });
+drop.addEventListener("dragleave", () => drop.classList.remove("over"));
+drop.addEventListener("drop", (e) => { e.preventDefault(); drop.classList.remove("over"); if (e.dataTransfer.files[0]) readFile(e.dataTransfer.files[0]); });
+$("f-file").onchange = (e) => e.target.files[0] && readFile(e.target.files[0]);
+async function readFile(f) {
+  const buf = await f.arrayBuffer();
+  let text = new TextDecoder("utf-8").decode(buf);
+  if ((text.match(/\uFFFD/g) || []).length > 20) { try { text = new TextDecoder("euc-kr").decode(buf); } catch (e) {} }
+  loadText(text, "file");
+}
+$("b-sample").onclick = async () => {
+  $("b-sample").disabled = true;
+  try { const r = await fetch("sample.txt"); loadText(await r.text(), "sample"); }
+  catch (e) { showErr("샘플을 불러오지 못했어요."); }
+  $("b-sample").disabled = false;
+};
+function loadText(text, src) {
+  const p = A.parse(text);
+  if (p.messages.length < 20 || p.participants.length < 2) return showErr("카톡 대화 형식을 찾지 못했어요. 내보내기 파일이 맞는지 확인해 주세요.");
+  setParsed(p.messages, p.participants.slice(0, 2).map((x) => x.name), src);
+  if (src === "sample") { pickMe("지수"); }
+}
+function setParsed(msgs, names, src) {
+  S.msgs = msgs; S.parts = names; S.source = src; S.me = null;
+  $("up-err").hidden = true; $("parsed").hidden = false;
+  const f = msgs[0].t, l = msgs[msgs.length - 1].t;
+  $("p-sum").textContent = `메시지 ${msgs.length.toLocaleString("ko-KR")}개 · ${f.getFullYear()}.${f.getMonth() + 1}.${f.getDate()} ~ ${l.getFullYear()}.${l.getMonth() + 1}.${l.getDate()}${src === "sample" ? " · 샘플(가상 대화)" : src === "capture" ? " · 캡처에서 읽음" : ""}`;
+  $("who").innerHTML = names.map((n, i) => `<label class="chip"><input type="radio" name="me" value="${i}"><span>${esc(n)}</span></label>`).join("");
+  for (const r of document.querySelectorAll("input[name=me]")) r.onchange = () => { S.me = S.parts[+r.value]; updateNext(); };
+  updateNext();
+}
+function pickMe(name) { const i = S.parts.indexOf(name); const r = document.querySelector(`input[name=me][value="${i}"]`); if (r) { r.checked = true; S.me = name; } updateNext(); }
+$("i-ok").onchange = updateNext;
+function showErr(t) { $("up-err").textContent = t; $("up-err").hidden = false; $("parsed").hidden = !S.msgs; }
+
+// 캡처 → Claude가 읽기
+let sample = null, imgOK = false;
+(async () => {
+  try {
+    sample = await claude.use("sample");
+    if (sample) { const lim = await sample.limits().catch(() => null); imgOK = !!(lim && lim.images); if (imgOK) $("cap-note").textContent += ` 한 번에 최대 ${lim.images.maxCount}장.`; }
+  } catch (e) { sample = null; }
+  if (!sample) { $("rp-aiinfo").textContent = "이 화면에서는 AI 해석을 쓸 수 없어요. 규칙 기반 결과만 보여드려요."; $("b-rai").hidden = true; }
+  if (!imgOK) { $("cap-note").textContent = "이 화면에서는 캡처 읽기를 쓸 수 없어요. 대화 파일을 올려주세요."; }
+})();
+$("f-cap").onchange = () => { $("b-cap").disabled = !(imgOK && $("f-cap").files.length); };
+$("b-cap").onclick = async () => {
+  const files = [...$("f-cap").files];
+  const out = $("cap-out"); out.hidden = false; out.textContent = "캡처를 읽는 중이에요...";
+  $("b-cap").disabled = true;
+  try {
+    const rows = await sample.json(
+      "이 이미지들은 카카오톡 대화방 캡처이며 위에서 아래, 첫 장부터 순서대로입니다. 보이는 메시지를 순서대로 JSON 배열로만 답하세요. " +
+      '각 항목: {"side":"left"|"right","name":"왼쪽 말풍선 위 이름, 없으면 빈 문자열","date":"YYYY-MM-DD 또는 빈 문자열(화면의 날짜 구분선 기준)","time":"HH:MM 24시간 또는 빈 문자열","text":"메시지 내용"}. ' +
+      "오른쪽 노란 말풍선이 사용자 본인입니다. 사진은 text를 \"사진\", 이모티콘은 \"이모티콘\"으로. 시스템 안내 문구는 빼세요. 예: [{\"side\":\"left\",\"name\":\"민호\",\"date\":\"2026-10-08\",\"time\":\"22:10\",\"text\":\"잘 지내?\"}]",
+      { images: files, modelTier: "default" });
+    const msgs = capToMsgs(Array.isArray(rows) ? rows : []);
+    if (msgs.length < 20) { out.textContent = `메시지 ${msgs.length}개를 읽었어요. 분석하려면 20개 이상 필요해요. 캡처를 더 올려주세요.`; return; }
+    out.textContent = `메시지 ${msgs.length}개를 읽었어요.`;
+    setParsed(msgs, ["나", msgs.find((m) => m.who !== "나")?.who || "상대"], "capture"); pickMe("나");
+  } catch (e) {
+    out.textContent = e.code === "not_granted" ? "Claude 사용을 허용해야 캡처를 읽을 수 있어요." : e.code === "rate_limited" ? "잠시 뒤에 다시 시도해 주세요." : e.code === "image_rejected" ? "읽을 수 없는 이미지가 있어요. 다른 캡처로 시도해 주세요." : "캡처를 읽지 못했어요. 다시 시도해 주세요.";
+  } finally { $("b-cap").disabled = !$("f-cap").files.length; }
+};
+function capToMsgs(rows) {
+  const other = (rows.find((r) => r.side === "left" && r.name) || {}).name || "상대";
+  let day = new Date(); day.setHours(0, 0, 0, 0); let prev = -1;
+  const out = [];
+  for (const r of rows) {
+    if (!r || !r.text) continue;
+    if (/^\d{4}-\d{2}-\d{2}$/.test(r.date || "")) { const [y, m, d] = r.date.split("-").map(Number); day = new Date(y, m - 1, d); prev = -1; }
+    let mins = prev < 0 ? 12 * 60 : prev + 1;
+    if (/^\d{1,2}:\d{2}$/.test(r.time || "")) { const [h, mi] = r.time.split(":").map(Number); mins = h * 60 + mi; if (prev >= 0 && mins < prev) { day = new Date(day.getTime() + 864e5); } }
+    prev = mins;
+    const t = new Date(day.getFullYear(), day.getMonth(), day.getDate(), 0, mins);
+    const text = String(r.text);
+    out.push({ t, who: r.side === "right" ? "나" : other, text, kind: /^(사진|이모티콘|동영상)$/.test(text) ? text : "text" });
+  }
+  return out;
+}
+
+// ---------- 분석 ----------
+function runAnalysis() {
+  const other = S.parts.find((n) => n !== S.me);
+  const ended = (document.querySelector("input[name=ended]:checked") || {}).value || "";
+  S.form = { len: $("i-len").value, date: $("i-date").value, ended, last: $("i-last").value };
+  const res = A.analyze(S.msgs, { me: S.me, other, whoEnded: ended || undefined, breakupDate: S.form.date || undefined });
+  if (res.error) return showErr(res.error);
+  S.res = res; S.aiReport = null; $("rp-ai").innerHTML = ""; $("b-rai").disabled = false;
+  renderResult(); go("s-res");
+}
+const BAND = { high: { c: "var(--ok)", i: 2 }, mid: { c: "var(--me)", i: 1 }, low: { c: "var(--you)", i: 0 } };
+function sigLi(s) { return `<li class="${s.type}"><span class="ic">${s.type === "pos" ? "+" : s.type === "neg" ? "−" : "·"}</span><div><b>${esc(s.title)}</b><small>${esc(s.detail)}</small></div></li>`; }
+function renderResult() {
+  const r = S.res, b = BAND[r.band.key];
+  const f = r.range.first, l = r.range.last;
+  $("r-range").textContent = `${esc(r.other)}님과의 대화 ${r.range.total.toLocaleString("ko-KR")}개 · ${r.range.days}일${r.breakup ? ` · 이별 ${r.breakup.at.getMonth() + 1}월 ${r.breakup.at.getDate()}일${r.breakup.auto ? "(대화에서 찾음)" : ""}` : " · 이별 시점을 찾지 못했어요"}`;
+  $("r-band").innerHTML = `<p class="mut" style="margin:0">재회 가능성</p><div class="band-t" style="--c:${b.c}">${r.band.label}</div>`;
+  const g = $("r-gauge"); g.style.setProperty("--c", b.c);
+  [...g.querySelectorAll(".bar div")].forEach((d, i) => d.classList.toggle("on", i === b.i));
+  $("lg-o").textContent = r.other;
+  const top = r.signals.slice(0, 3), rest = r.signals.slice(3);
+  $("r-top").innerHTML = top.map(sigLi).join("") || "<li>뚜렷한 신호가 없어요</li>";
+  $("r-lock").hidden = !rest.length;
+  $("r-rest").innerHTML = rest.map(sigLi).join("");
+  $("r-lockt").textContent = `신호 ${rest.length}개 더 · 상세 리포트에서 열려요`;
+  $("temp-note").hidden = false;
+  if (r.monthly.length < 2) $("temp-note").textContent = "대화 기간이 한 달 이하라 월별 변화를 보기 어려워요.";
+}
+function drawTemp() {
+  const s = $("temp"); if (!S.res) return;
+  const D = S.res.monthly, bt = S.res.breakup ? S.res.breakup.at : null;
+  const W = s.clientWidth, H = s.clientHeight, m = { l: 30, r: 12, t: 20, b: 28 }, w = W - m.l - m.r, h = H - m.t - m.b;
+  const n = Math.max(1, D.length - 1);
+  const x = (i) => m.l + (D.length === 1 ? w / 2 : (i * w) / n), y = (v) => m.t + h - (v / 100) * h;
+  let g = "";
+  for (const v of [0, 50, 100]) g += `<line x1="${m.l}" x2="${W - m.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--rule)"/><text x="${m.l - 6}" y="${y(v) + 4}" text-anchor="end" font-size="13" fill="var(--mut)">${v}</text>`;
+  if (bt) {
+    const key = `${bt.getFullYear()}-${String(bt.getMonth() + 1).padStart(2, "0")}`;
+    const i = D.findIndex((d) => d.month === key);
+    if (i >= 0) { const frac = (bt.getDate() - 1) / 30; const bx = x(Math.min(D.length - 1, i + frac)); g += `<line x1="${bx}" x2="${bx}" y1="${m.t}" y2="${m.t + h}" stroke="var(--ink)" stroke-dasharray="4 4"/><text x="${bx - 5}" y="${m.t + 10}" text-anchor="end" font-size="13" fill="var(--ink)">이별</text>`; }
+  }
+  const line = (k, c) => `<polyline fill="none" stroke="${c}" stroke-width="3" stroke-linejoin="round" points="${D.map((d, i) => x(i) + "," + y(d[k])).join(" ")}"/>` + D.map((d, i) => `<circle cx="${x(i)}" cy="${y(d[k])}" r="3.5" fill="${c}"/>`).join("");
+  g += line("me", "var(--me)") + line("other", "var(--you)");
+  const step = Math.ceil(D.length / Math.max(2, Math.floor(w / 56)));
+  D.forEach((d, i) => { if (i % step === 0 || i === D.length - 1) g += `<text x="${x(i)}" y="${H - 8}" text-anchor="middle" font-size="13" fill="var(--mut)">${+d.month.slice(5)}월</text>`; });
+  s.innerHTML = g;
+}
+const tro = new ResizeObserver(() => cur === "s-res" && drawTemp()); tro.observe($("temp"));
+
+// ---------- 타로 ----------
+const CARDS = [
+  ["0", "바보", "The Fool", "새로 시작해도 괜찮다는 가벼운 마음", "준비 없이 움직이고 싶은 충동"],
+  ["I", "마법사", "The Magician", "먼저 움직일 힘과 말솜씨", "말뿐인 약속, 계산하는 마음"],
+  ["II", "여사제", "The High Priestess", "말하지 않고 품고 있는 속마음", "숨기는 감정, 엇갈린 짐작"],
+  ["III", "여황제", "The Empress", "아직 남아 있는 따뜻한 애정", "지친 돌봄, 넘치는 기대"],
+  ["IV", "황제", "The Emperor", "책임감과 현실적인 판단", "고집과 통제하려는 마음"],
+  ["V", "교황", "The Hierophant", "진지한 대화와 약속을 원함", "형식만 남은 관계, 주변 시선"],
+  ["VI", "연인", "The Lovers", "끌림과 다시 선택하는 순간", "엇갈린 마음, 결정을 미룸"],
+  ["VII", "전차", "The Chariot", "밀고 나가려는 의지", "조급함과 방향 잃음"],
+  ["VIII", "힘", "Strength", "부드럽게 참고 기다리는 힘", "감정이 앞서거나 자신감이 떨어짐"],
+  ["IX", "은둔자", "The Hermit", "혼자 정리하는 시간이 필요함", "닫아버린 마음, 연락 피하기"],
+  ["X", "운명의 수레바퀴", "Wheel of Fortune", "흐름이 바뀌는 타이밍", "엇갈리는 타이밍"],
+  ["XI", "정의", "Justice", "서로의 몫을 공정하게 돌아봄", "억울함, 한쪽만의 판단"],
+  ["XII", "매달린 사람", "The Hanged Man", "멈춰서 관점을 바꾸는 중", "기약 없는 기다림"],
+  ["XIII", "죽음", "Death", "한 모습의 끝과 다른 형태의 시작", "끝을 받아들이지 못함"],
+  ["XIV", "절제", "Temperance", "천천히 온도를 맞추며 회복", "온도 차이, 한쪽의 과함"],
+  ["XV", "악마", "The Devil", "강한 미련과 끌림", "집착에서 벗어나려 함"],
+  ["XVI", "탑", "The Tower", "갑작스러운 충격과 무너짐", "피하고 있지만 쌓이는 균열"],
+  ["XVII", "별", "The Star", "희망과 회복의 기운", "실망, 기대를 낮춤"],
+  ["XVIII", "달", "The Moon", "확인되지 않은 불안한 마음", "오해가 풀리기 시작함"],
+  ["XIX", "태양", "The Sun", "솔직하고 밝은 감정", "잠깐의 들뜸"],
+  ["XX", "심판", "Judgement", "다시 부르는 마음, 재평가", "과거에 머무름"],
+  ["XXI", "세계", "The World", "한 바퀴 돌아 완성됨", "마무리되지 않은 일"],
+];
+const SLOTS = ["그 사람 지금 마음", "나를 보는 눈", "다가가는 법"];
+function sym(i) {
+  const g = "#e8c66a";
+  const shapes = [
+    `<circle cx="50" cy="50" r="28" fill="none" stroke="${g}" stroke-width="4"/>`,
+    `<path d="M50 14 L58 42 L86 42 L63 58 L72 86 L50 69 L28 86 L37 58 L14 42 L42 42Z" fill="none" stroke="${g}" stroke-width="4"/>`,
+    `<path d="M62 18a32 32 0 1 0 0 64a26 26 0 1 1 0-64Z" fill="${g}"/>`,
+    `<path d="M50 84 C10 56 22 20 50 38 C78 20 90 56 50 84Z" fill="none" stroke="${g}" stroke-width="4"/>`,
+    `<rect x="26" y="26" width="48" height="48" fill="none" stroke="${g}" stroke-width="4" transform="rotate(45 50 50)"/>`,
+    `<path d="M50 12 L50 88 M12 50 L88 50 M23 23 L77 77 M77 23 L23 77" stroke="${g}" stroke-width="4"/><circle cx="50" cy="50" r="12" fill="${g}"/>`,
+  ];
+  return `<svg viewBox="0 0 100 100" aria-hidden="true">${shapes[i % shapes.length]}</svg>`;
+}
+function buildDeck() {
+  S.cards = CARDS.map((c, i) => i).sort(() => Math.random() - 0.5);
+  S.picks = [];
+  $("deck").innerHTML = S.cards.map((ci, k) => `<button class="tc" data-k="${k}" aria-label="카드 ${k + 1}" style="--dx:${(Math.random() * 60 - 30).toFixed(0)}px;--dy:${(Math.random() * 40 - 20).toFixed(0)}px;--r:${(Math.random() * 30 - 15).toFixed(0)}deg"></button>`).join("");
+  for (const b of $("deck").children) b.onclick = () => pickCard(+b.dataset.k, b);
+  renderSpread();
+}
+$("b-shuf").onclick = () => { buildDeck(); const d = $("deck"); d.classList.remove("shuf"); void d.offsetWidth; d.classList.add("shuf"); $("t-hint").textContent = "마음이 가는 카드 3장을 골라요"; };
+function pickCard(k, el) {
+  if (S.picks.length >= 3 || S.picks.some((p) => p.k === k)) return;
+  S.picks.push({ k, card: S.cards[k], rev: Math.random() < 0.3 });
+  el.classList.add("used"); el.disabled = true;
+  renderSpread(); updateNext();
+}
+function renderSpread() {
+  $("spread").innerHTML = SLOTS.map((sl, i) => {
+    const p = S.picks[i];
+    if (!p) return `<div><div class="slot">${sl}</div><div class="empty">${i + 1}번째 카드</div></div>`;
+    const c = CARDS[p.card];
+    return `<div><div class="slot">${sl}</div><div class="face${p.rev ? " rev" : ""}"><div class="no">${c[0]}</div><div class="sym">${sym(p.card)}</div><div class="nm">${c[1]}${p.rev ? " (역)" : ""}<small>${c[2]}</small></div></div></div>`;
+  }).join("");
+  if (S.picks.length === 3) {
+    $("t-read").innerHTML = S.picks.map((p, i) => { const c = CARDS[p.card]; return `<div class="read"><b>${SLOTS[i]} · ${c[1]}${p.rev ? " 역방향" : ""}</b><br>${p.rev ? c[4] : c[3]}</div>`; }).join("");
+    $("t-aiw").hidden = !sample; $("t-hint").textContent = "다시 하려면 카드 섞기";
+  } else { $("t-read").innerHTML = ""; $("t-aiw").hidden = true; $("t-ai").hidden = true; }
+}
+$("b-tai").onclick = async () => {
+  const out = $("t-ai"); out.hidden = false; out.textContent = "카드와 대화를 함께 읽는 중이에요...";
+  $("b-tai").disabled = true;
+  const cards = S.picks.map((p, i) => `${SLOTS[i]}: ${CARDS[p.card][1]}${p.rev ? "(역방향)" : ""} - ${p.rev ? CARDS[p.card][4] : CARDS[p.card][3]}`).join("\n");
+  const rules = "첫 문장은 지금 상대 마음을 한 줄로. 마지막 문장은 사용자가 이번 주에 할 수 있는 작은 행동 하나. 미래를 단정하거나 재회를 보장하지 말고, 상대를 조종하는 방법은 제안하지 마세요. 마크다운 기호 없이 문장만.";
+  const prompt = S.res
+    ? `당신은 다정하지만 솔직한 연애 타로 리더예요. 사용자가 헤어진 상대를 떠올리며 직접 뽑은 카드 3장과, 두 사람의 카톡 기록에서 계산한 신호가 있어요. 카드의 상징을 카톡 신호와 연결해서 해요체로 7~9문장으로 풀어주세요. ${rules}\n\n[카드]\n${cards}\n\n[카톡 신호]\n${S.res.signals.slice(0, 5).map((s) => `${s.title} (${s.detail})`).join("\n")}\n재회 가능성 구간: ${S.res.band.label}`
+    : `당신은 다정하지만 솔직한 연애 타로 리더예요. 사용자가 헤어진 상대를 떠올리며 직접 뽑은 카드 3장을 세 자리(그 사람 지금 마음, 나를 보는 눈, 다가가는 법)의 흐름으로 이어서 해요체로 6~8문장으로 풀어주세요. ${rules}\n\n[카드]\n${cards}`;
+  try {
+    await sample(prompt,
+      { onText: ({ text }) => { out.textContent = text; }, cache: false });
+  } catch (e) { out.textContent = (e.text || "") + (e.code === "cancelled" ? "" : "\n\n" + errMsg(e)); }
+  $("b-tai").disabled = false;
+};
+function errMsg(e) {
+  return { not_granted: "Claude 사용을 허용해야 해석을 볼 수 있어요.", rate_limited: "요청이 많아요. 잠시 뒤에 다시 눌러주세요.", refused: "이 내용으로는 해석을 만들 수 없어요.", session_expired: "다시 로그인해 주세요." }[e.code] || "해석을 받지 못했어요. 다시 눌러주세요.";
+}
+
+// ---------- 리포트 ----------
+function renderReport() {
+  const r = S.res;
+  $("rp-sig").innerHTML = r.signals.map(sigLi).join("") || "<li>뚜렷한 신호가 없어요</li>";
+  const E = r.phase.early.other, L = r.phase.late.other, Af = r.phase.after.other;
+  const row = (lab, f, fm) => `<tr><td>${lab}</td><td>${fm(E[f])}</td><td>${fm(L[f])}</td><td>${r.breakup ? fm(Af[f]) : "-"}</td></tr>`;
+  const num = (u) => (v) => (v == null ? "-" : v + u);
+  $("rp-tab").innerHTML = `<tr><th>${esc(r.other)}</th><th>초반 30일</th><th>이별 전 30일</th><th>이별 후</th></tr>` +
+    row("답장 속도", "replyMin", (v) => A.fmtMin(v)) + row("먼저 말 건 비율", "initRate", num("%")) + row("하루 메시지", "perDay", num("개")) +
+    row("평균 길이", "avgLen", num("자")) + row("웃음(100개당)", "laugh", num("")) + row("애정 표현(100개당)", "affection", num("")) + row("갈등 표현(100개당)", "conflict", num(""));
+  if (sample) { const pl = A.aiPayload(S.msgs, r); $("rp-aiinfo").textContent = `누르면 숫자 지표와 이름·번호를 가린 대화 발췌 ${pl.발췌.length}줄이 Claude에게 전달돼요.`; }
+}
+$("b-rai").onclick = async () => {
+  const out = $("rp-ai"); out.innerHTML = `<div class="ai">대화를 읽고 정리하는 중이에요. 30초~1분 걸릴 수 있어요...</div>`;
+  $("b-rai").disabled = true;
+  const pl = A.aiPayload(S.msgs, S.res);
+  const form = `교제 기간: ${S.form.len || "미입력"} / 이별을 말한 사람: ${S.form.ended === "me" ? "사용자" : S.form.ended === "other" ? "상대" : "미입력"} / 마지막 연락: ${S.form.last || "미입력"}`;
+  try {
+    const j = await sample.json(`당신은 재회 상담 분석가예요. 아래는 헤어진 연인과의 카카오톡 기록에서 계산한 지표, 규칙 기반 신호, 그리고 이름을 「나」 「상대」로 바꾼 최근 대화 발췌예요. 사용자(「나」)를 위해 솔직하고 따뜻하게 분석하세요.
+원칙: 재회를 보장하거나 확률 숫자를 말하지 않기. 상대를 조종·속이기·질투 유발·대리 연락 같은 방법은 제안하지 않기. 상대가 확실히 마음을 닫은 신호가 강하면 그 사실도 부드럽게 말하고 사용자의 회복을 함께 권하기. 모든 문장은 해요체.
+JSON 하나로만 답하세요: {"summary":"두세 문장 요약","causes":["이별 원인 가설 2~3개"],"partner":"상대 성향과 지금 상태 한두 문장","stage":"지금 단계 한 문장","actions":[{"title":"다음 행동","why":"이유 한 문장"}],"avoid":["하지 말아야 할 것 2개"],"firstMessages":["첫 연락 문장 예시 2개, 부담 없고 짧게"]}  actions는 정확히 3개.
+[사용자 입력] ${form}
+[분석 데이터] ${JSON.stringify(pl)}`, { modelTier: "default" });
+    S.aiReport = j; renderAI(j);
+  } catch (e) { out.innerHTML = `<div class="ai"></div>`; out.firstChild.textContent = errMsg(e); $("b-rai").disabled = false; }
+};
+function renderAI(j) {
+  const L = (a) => (Array.isArray(a) ? a : []);
+  $("rp-ai").innerHTML = `<div class="ai">${esc(j.summary || "")}</div>
+<h3>이별 원인 가설</h3><ul>${L(j.causes).map((c) => `<li>${esc(c)}</li>`).join("")}</ul>
+<h3>상대와 지금 단계</h3><p>${esc(j.partner || "")}</p><p><b>${esc(j.stage || "")}</b></p>
+<h3>다음 행동 3가지</h3><ol class="act">${L(j.actions).slice(0, 3).map((a) => `<li><b>${esc(a.title || "")}</b><br><span class="mut">${esc(a.why || "")}</span></li>`).join("")}</ol>
+<h3>하지 말아야 할 것</h3><ul>${L(j.avoid).map((c) => `<li>${esc(c)}</li>`).join("")}</ul>
+<h3>첫 연락 문장 예시</h3>${L(j.firstMessages).map((c) => `<div class="quote">${esc(c)}</div>`).join("")}
+<p class="mut">AI가 대화 기록을 바탕으로 쓴 참고 의견이에요. 결과를 보장하지 않아요.</p>`;
+}
+
+// ---------- 상담 ----------
+function renderConsult() {
+  if (!S.code) { const a = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"; S.code = "RK-" + Array.from({ length: 4 }, () => a[Math.floor(Math.random() * a.length)]).join(""); }
+  $("c-code").textContent = S.code; $("c-msg").textContent = "";
+}
+$("b-copy").onclick = async () => {
+  const r = S.res;
+  const lines = [`[상담 코드] ${S.code}`, `[재회 가능성] ${r.band.label}`, `[대화] ${r.range.total}개 · ${r.range.days}일${r.breakup ? ` · 이별 후 ${r.breakup.daysSince}일` : ""}`, "[신호]", ...r.signals.map((s) => `${s.type === "pos" ? "+" : s.type === "neg" ? "-" : "·"} ${s.title} (${s.detail})`)];
+  if (S.picks.length === 3) lines.push("[타로] " + S.picks.map((p, i) => `${SLOTS[i]} ${CARDS[p.card][1]}${p.rev ? "(역)" : ""}`).join(" / "));
+  if (S.aiReport) lines.push("[AI 요약] " + (S.aiReport.summary || ""), ...((S.aiReport.actions || []).map((a, i) => `${i + 1}. ${a.title}`)));
+  try { await navigator.clipboard.writeText(lines.join("\n")); $("c-msg").textContent = "복사했어요. 카카오 채널 대화창에 붙여넣어 주세요."; }
+  catch (e) { $("c-msg").textContent = "복사가 막혀 있어요. 아래 내용을 길게 눌러 복사해 주세요:\n" + lines.join(" / "); }
+};
+
+buildDeck(); go("s-home");
+}
+</script>
+</body>
+</html>
