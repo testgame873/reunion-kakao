@@ -78,6 +78,7 @@
     conflict: /서운|짜증|됐어|그만해|그만하|왜\s?또|지쳤|지친|헤어지|헤어져|실망|화났|답답|싫어|미안/g,
     nostalgia: /생각나|좋았는데|그립|잘\s?지내|보고\s?싶|그때|미안했|다시/g,
     breakup: /헤어지|헤어져|그만하자|그만 만나|이별|끝내자/,
+    question: /\?|뭐\s?해|어때|어디야|했어\?|먹었어/g,
   };
   const cnt = (s, re) => (s.match(re) || []).length;
   const median = (a) => { if (!a.length) return null; const b = [...a].sort((x, y) => x - y), h = b.length >> 1; return b.length % 2 ? b[h] : (b[h - 1] + b[h]) / 2; };
@@ -108,6 +109,8 @@
       emoji: r1((mine.reduce((s, m) => s + cnt(m.text, WORDS.emoji) + (m.kind === "이모티콘" ? 1 : 0), 0) / n) * 100),
       affection: r1((mine.reduce((s, m) => s + cnt(m.text, WORDS.affection), 0) / n) * 100),
       conflict: r1((mine.reduce((s, m) => s + cnt(m.text, WORDS.conflict), 0) / n) * 100),
+      question: r1((mine.reduce((s, m) => s + Math.min(1, cnt(m.text, WORDS.question)), 0) / n) * 100),
+      night: mine.length ? Math.round((mine.filter((m) => { const h = m.t.getHours(); return h >= 23 || h < 4; }).length / mine.length) * 100) : null,
     };
   }
 
@@ -116,11 +119,12 @@
     if (msgs.length < 20) return { error: "메시지가 너무 적어요. 최소 20개 이상의 대화가 필요해요." };
     const names = [...new Set(msgs.map((m) => m.who))];
     const me = opts.me || names[1], other = opts.other || names.find((n) => n !== me);
+    const mode = opts.mode === "crush" || opts.mode === "dating" ? opts.mode : "breakup";
     // 이별 시점: 입력값 > 자동 감지(마지막 이별 단어)
     let breakAt = null;
-    if (opts.breakupDate) { const d = new Date(opts.breakupDate); breakAt = new Date(d.getFullYear(), d.getMonth(), d.getDate(), 23, 59); }
+    if (opts.breakupDate && mode === "breakup") { const d = new Date(opts.breakupDate); breakAt = new Date(d.getFullYear(), d.getMonth(), d.getDate(), 23, 59); }
     let breakAuto = false;
-    if (!breakAt) {
+    if (!breakAt && mode === "breakup") {
       for (let i = msgs.length - 1; i >= 0; i--) if (WORDS.breakup.test(msgs[i].text)) {
         // 이별 단어가 나온 대화 묶음이 끝나는 시점까지 (6시간 이상 끊기기 전)
         let j = i;
@@ -133,7 +137,9 @@
     const after = breakAt ? msgs.filter((m) => m.t > breakAt) : [];
     const bEnd = before.length ? before[before.length - 1].t : last;
     const early = before.filter((m) => m.t - first <= 30 * DAY);
-    const late = before.filter((m) => bEnd - m.t <= 30 * DAY);
+    let late = before.filter((m) => bEnd - m.t <= 30 * DAY);
+    // 짝사랑·연애중은 '최근'이 너무 적으면 마지막 100개로
+    if (mode !== "breakup" && late.length < 100) late = before.slice(-100);
 
     const P = (list) => ({ me: stats(list, msgs, me), other: stats(list, msgs, other) });
     const phase = { early: P(early), late: P(late), after: P(after) };
@@ -162,6 +168,10 @@
     const tOther = temp("other"), tMe = temp("me");
     monthly.forEach((m, i) => { m.other = tOther[i]; m.me = tMe[i]; });
 
+    if (mode !== "breakup") {
+      const r = relationSignals(mode, phase, monthly);
+      return { me, other, mode, format: opts.format, range: { first, last, total: msgs.length, days: Math.round((last - first) / DAY) + 1 }, breakup: null, phase, monthly, score: r.score, band: r.band, signals: r.signals };
+    }
     // 신호와 점수 (규칙 기반, 보장 아님)
     const E = phase.early.other, L = phase.late.other, A = phase.after.other;
     const sig = [];
@@ -199,15 +209,76 @@
     if (daysSince != null && daysSince > 365) add(-10, "neg", "이별 후 1년이 넘었어요", `${daysSince}일`);
 
     score = Math.max(5, Math.min(90, score));
-    const band = score >= 62 ? { key: "high", label: "가능성 있음", range: "높은 편" } : score >= 38 ? { key: "mid", label: "조건부 가능", range: "중간" } : { key: "low", label: "쉽지 않음", range: "낮은 편" };
+    const band = bandOf("breakup", score);
 
     return {
-      me, other, format: opts.format,
+      me, other, mode, format: opts.format,
       range: { first, last, total: msgs.length, days: Math.round((last - first) / DAY) + 1 },
       breakup: breakAt ? { at: breakAt, auto: breakAuto, daysSince } : null,
       phase, monthly, score, band,
       signals: sig.sort((a, b) => Math.abs(b.pts) - Math.abs(a.pts)),
     };
+  }
+
+  // 짝사랑·연애중: 최근 30일의 주고받음(짝사랑) 또는 초반 대비 최근 변화(연애중)
+  const BANDS = {
+    breakup: ["쉽지 않음", "조건부 가능", "가능성 있음"],
+    crush: ["친구 쪽에 가까워요", "아직 알 수 없어요", "마음 있어 보여요"],
+    dating: ["점검이 필요해요", "조금 식었어요", "따뜻해요"],
+  };
+  function bandOf(mode, score) {
+    const L = BANDS[mode], k = score >= 62 ? 2 : score >= 38 ? 1 : 0;
+    return { key: ["low", "mid", "high"][k], label: L[k], labels: L };
+  }
+  function relationSignals(mode, phase, monthly) {
+    const E = phase.early.other, R = phase.late.other, Rm = phase.late.me, Em = phase.early.me;
+    const sig = []; let score = 45;
+    const add = (pts, type, title, detail) => { score += pts; sig.push({ type, title, detail, pts }); };
+    const tr = monthly.length >= 2 ? monthly[monthly.length - 1].other - Math.max(...monthly.slice(0, -1).map((m) => m.other)) : null;
+    if (mode === "crush") {
+      if (R.initRate != null) {
+        if (R.initRate >= 45) add(10, "pos", "상대도 먼저 말을 걸어요", `최근 대화 시작 중 상대가 ${R.initRate}%`);
+        else if (R.initRate <= 20) add(-10, "neg", "대화는 주로 내가 시작해요", `최근 상대 선톡 비율 ${R.initRate}%`);
+        else add(0, "neu", "선톡은 반반에 가까워요", `상대 ${R.initRate}%`);
+      }
+      if (R.replyMin != null && Rm.replyMin != null) {
+        if (R.replyMin <= Rm.replyMin * 1.2) add(5, "pos", "상대 답장이 나만큼 빨라요", `상대 ${fmtMin(R.replyMin)} · 나 ${fmtMin(Rm.replyMin)}`);
+        else if (R.replyMin >= Rm.replyMin * 3 && R.replyMin > 30) add(-5, "neg", "상대 답장이 나보다 많이 느려요", `상대 ${fmtMin(R.replyMin)} · 나 ${fmtMin(Rm.replyMin)}`);
+      }
+      if (Rm.avgLen) {
+        if (R.avgLen >= Rm.avgLen * 0.8) add(5, "pos", "상대도 길게 답해요", `평균 길이 상대 ${R.avgLen}자 · 나 ${Rm.avgLen}자`);
+        else if (R.avgLen <= Rm.avgLen * 0.5) add(-5, "neg", "상대 답이 짧은 편이에요", `평균 길이 상대 ${R.avgLen}자 · 나 ${Rm.avgLen}자`);
+      }
+      if (R.question >= 15) add(5, "pos", "상대가 나에 대해 자주 물어봐요", `질문이 담긴 메시지 100개당 ${R.question}`);
+      if ((R.laugh || 0) + (R.emoji || 0) >= 30) add(5, "pos", "웃음과 이모티콘이 많아요", `100개당 웃음 ${R.laugh} · 이모티콘 ${R.emoji}`);
+      if (R.night >= 20) add(5, "pos", "늦은 밤에도 대화가 이어져요", `상대 메시지의 ${R.night}%가 밤 11시~새벽 4시`);
+      if (R.affection >= 3) add(5, "pos", "호감 표현이 보여요", `보고 싶다·좋아 같은 표현 100개당 ${R.affection}`);
+    } else {
+      if (E.replyMin != null && R.replyMin != null) {
+        const ratio = R.replyMin / Math.max(1, E.replyMin);
+        if (ratio >= 5) add(-10, "neg", "답장이 크게 느려졌어요", `연애 초반 ${fmtMin(E.replyMin)} → 최근 ${fmtMin(R.replyMin)}`);
+        else if (ratio >= 2) add(-5, "neg", "답장이 느려졌어요", `초반 ${fmtMin(E.replyMin)} → 최근 ${fmtMin(R.replyMin)}`);
+        else add(5, "pos", "답장 속도가 유지되고 있어요", `초반 ${fmtMin(E.replyMin)} → 최근 ${fmtMin(R.replyMin)}`);
+      }
+      if (E.initRate != null && R.initRate != null) {
+        if (E.initRate - R.initRate >= 25) add(-5, "neg", "상대가 먼저 연락하는 일이 줄었어요", `상대 선톡 비율 ${E.initRate}% → ${R.initRate}%`);
+        else if (R.initRate >= 40) add(5, "pos", "상대도 먼저 연락해요", `최근 상대 선톡 비율 ${R.initRate}%`);
+      }
+      if (E.affection > 5) {
+        if (R.affection <= E.affection * 0.25) add(-5, "neg", "애정 표현이 많이 줄었어요", `100개당 ${E.affection} → ${R.affection}`);
+        else if (R.affection >= E.affection * 0.6) add(5, "pos", "애정 표현이 유지되고 있어요", `100개당 ${E.affection} → ${R.affection}`);
+      }
+      const conf = ((Rm.conflict || 0) + (R.conflict || 0)) / 2;
+      if (conf >= 15) add(-10, "neg", "최근 서운함·갈등 표현이 많아요", `서운·짜증·지쳤 등 100개당 ${r1(conf)}`);
+      else if (conf <= 3) add(5, "pos", "최근 갈등 표현이 적어요", `100개당 ${r1(conf)}`);
+      if (E.perDay && R.perDay <= E.perDay * 0.3) add(-5, "neg", "대화량이 많이 줄었어요", `하루 ${E.perDay}개 → ${R.perDay}개`);
+    }
+    if (tr != null) {
+      if (tr >= 0) add(5, "pos", "대화 온도가 올라가고 있어요", "최근 달이 지난 달들보다 따뜻해요");
+      else if (tr <= -30) add(-5, "neg", "대화 온도가 내려가고 있어요", "가장 따뜻했던 달보다 많이 식었어요");
+    }
+    score = Math.max(5, Math.min(90, score));
+    return { score, band: bandOf(mode, score), signals: sig.sort((a, b) => Math.abs(b.pts) - Math.abs(a.pts)) };
   }
 
   function fmtMin(m) { if (m == null) return "-"; if (m < 1) return "1분 안"; if (m < 60) return `${Math.round(m)}분`; return `${r1(m / 60)}시간`; }
@@ -220,12 +291,19 @@
     const bt = res.breakup ? res.breakup.at : null;
     const lateMsgs = messages.filter((m) => (!bt || m.t <= bt) && res.range.last - m.t <= (bt ? res.range.last - bt + 30 * DAY : 30 * DAY));
     const afterMsgs = bt ? messages.filter((m) => m.t > bt) : [];
-    const pickLate = lateMsgs.filter((m) => m.kind === "text").slice(-50);
+    const pickLate = (res.mode && res.mode !== "breakup" ? messages : lateMsgs).filter((m) => m.kind === "text").slice(-50);
     const lines = [...pickLate, ...afterMsgs.slice(0, 30)]
       .filter((m, i, a) => a.indexOf(m) === i)
       .map((m) => `${m.t.getMonth() + 1}/${m.t.getDate()} ${String(m.t.getHours()).padStart(2, "0")}:${String(m.t.getMinutes()).padStart(2, "0")} ${nm[m.who] || "?"}: ${mask(m.text, nm)}`);
+    const MODE = { breakup: "이별 후 재회를 원함", crush: "짝사랑 중", dating: "연애 중" };
+    if (res.mode && res.mode !== "breakup") return {
+      상태: MODE[res.mode], 기간: `${res.range.days}일, 메시지 ${res.range.total}개`,
+      처음_상대: res.phase.early.other, 최근_상대: res.phase.late.other, 처음_나: res.phase.early.me, 최근_나: res.phase.late.me,
+      규칙_신호: res.signals.map((s) => `${s.type === "pos" ? "+" : s.type === "neg" ? "-" : "·"} ${s.title}: ${s.detail}`),
+      판단_구간: res.band.label, 발췌: lines,
+    };
     return {
-      기간: `${res.range.days}일, 메시지 ${res.range.total}개`,
+      상태: MODE.breakup, 기간: `${res.range.days}일, 메시지 ${res.range.total}개`,
       이별: res.breakup ? `${fmtDate(res.breakup.at)}${res.breakup.auto ? "(대화에서 자동 감지)" : ""}, 이후 ${res.breakup.daysSince}일` : "미확인",
       초반_상대: res.phase.early.other, 직전_상대: res.phase.late.other, 이별후_상대: res.phase.after.other,
       초반_나: res.phase.early.me, 직전_나: res.phase.late.me,

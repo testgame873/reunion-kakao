@@ -300,16 +300,31 @@ ul.plain{margin:0;padding-left:1.1em;font-size:14px}ul.plain li{margin:4px 0}
 <div id="parsed" hidden>
 <div class="info" id="p-sum"></div>
 <div class="field"><span class="lb">이 중에 나는 누구예요?</span><div class="chips" id="who"></div></div>
-<div class="field"><label for="i-len">교제 기간</label>
+<div class="field"><label for="i-len" id="l-len">교제 기간</label>
 <select id="i-len"><option value="">선택 안 함</option><option>3개월 미만</option><option>3개월~1년</option><option>1~3년</option><option>3년 이상</option></select></div>
-<div class="field"><label for="i-date">헤어진 날짜 · 비우면 대화에서 찾아요</label><input type="date" id="i-date"></div>
-<div class="field"><span class="lb">누가 이별을 말했나요?</span><div class="chips">
+<div class="field" data-m="breakup"><label for="i-date">헤어진 날짜 · 비우면 대화에서 찾아요</label><input type="date" id="i-date"></div>
+<div class="field" data-m="breakup"><span class="lb">누가 이별을 말했나요?</span><div class="chips">
 <label class="chip"><input type="radio" name="ended" value="me"><span>내가</span></label>
 <label class="chip"><input type="radio" name="ended" value="other"><span>상대가</span></label>
 <label class="chip"><input type="radio" name="ended" value="" checked><span>애매해요</span></label></div></div>
-<div class="field"><label for="i-last">마지막 연락</label>
+<div class="field" data-m="breakup"><label for="i-last">마지막 연락</label>
 <select id="i-last"><option value="">선택 안 함</option><option>1주 안</option><option>1달 안</option><option>1~3달 전</option><option>3달 넘음</option><option>차단 상태</option></select></div>
-<label class="agree"><input type="checkbox" id="i-ok"><span>대화에 상대방 정보가 들어 있다는 걸 알고, 재회 분석에만 쓰는 데 동의해요. 원문은 저장되지 않아요.</span></label>
+<div class="field" data-m="crush"><span class="lb">어떤 사이예요?</span><div class="chips">
+<label class="chip"><input type="radio" name="rel" value="친구"><span>친구</span></label>
+<label class="chip"><input type="radio" name="rel" value="학교·직장"><span>학교·직장</span></label>
+<label class="chip"><input type="radio" name="rel" value="소개·앱"><span>소개·앱</span></label>
+<label class="chip"><input type="radio" name="rel" value="기타"><span>기타</span></label></div></div>
+<div class="field" data-m="crush"><span class="lb">고백은요?</span><div class="chips">
+<label class="chip"><input type="radio" name="conf" value="아직 안 했어요"><span>아직 안 했어요</span></label>
+<label class="chip"><input type="radio" name="conf" value="했어요"><span>했어요</span></label>
+<label class="chip"><input type="radio" name="conf" value="애매하게 표현했어요"><span>애매하게 표현했어요</span></label></div></div>
+<div class="field" data-m="dating"><span class="lb">요즘 고민은요?</span><div class="chips">
+<label class="chip"><input type="radio" name="worry" value="연락 빈도"><span>연락 빈도</span></label>
+<label class="chip"><input type="radio" name="worry" value="자주 다툼"><span>자주 다툼</span></label>
+<label class="chip"><input type="radio" name="worry" value="권태기"><span>권태기</span></label>
+<label class="chip"><input type="radio" name="worry" value="미래·결혼"><span>미래·결혼</span></label>
+<label class="chip"><input type="radio" name="worry" value="딱히 없어요"><span>딱히 없어요</span></label></div></div>
+<label class="agree"><input type="checkbox" id="i-ok"><span>대화에 상대방 정보가 들어 있다는 걸 알고, 이 분석에만 쓰는 데 동의해요. 원문은 저장되지 않아요.</span></label>
 </div>
 <p class="err" id="up-err" hidden></p>
 </section>
@@ -355,7 +370,7 @@ ul.plain{margin:0;padding-left:1.1em;font-size:14px}ul.plain li{margin:4px 0}
 <p class="lead">베타 기간 무료 · 정식 버전에서는 유료 상품이에요</p>
 <h3>전체 신호</h3>
 <div class="card"><ul class="sig" id="rp-sig"></ul></div>
-<h3>상대 지표 변화</h3>
+<h3 id="rp-tabh">상대 지표 변화</h3>
 <div class="card scroll"><table id="rp-tab"></table></div>
 <h3>AI 해석과 다음 행동</h3>
 <p class="mut" id="rp-aiinfo"></p>
@@ -380,8 +395,8 @@ ul.plain{margin:0;padding-left:1.1em;font-size:14px}ul.plain li{margin:4px 0}
 <tr><th>상품</th><th>내용</th><th>가격</th></tr>
 <tr><td>채팅 상담 15분</td><td>리포트 기반, 총액 확정</td><td>15,000원</td></tr>
 <tr><td>채팅 상담 30분</td><td>리포트 기반, 총액 확정</td><td>29,000원</td></tr>
-<tr><td>재회 컨설팅 2주</td><td>진단 → 지침 → 애프터 1회</td><td>99,000원</td></tr>
-<tr><td>재회 컨설팅 4주</td><td>지침 + 상황별 대응, 애프터 3회</td><td>190,000원</td></tr>
+<tr><td><span class="cname">재회 컨설팅</span> 2주</td><td>진단 → 지침 → 애프터 1회</td><td>99,000원</td></tr>
+<tr><td><span class="cname">재회 컨설팅</span> 4주</td><td>지침 + 상황별 대응, 애프터 3회</td><td>190,000원</td></tr>
 </table></div>
 <p class="mut" style="margin-top:10px">첫 3분 안에 맞지 않으면 전액 환불(정식 버전 정책 초안)</p>
 <p class="foot">토키 베타 · 결과는 대화 기록으로 본 경향이며 보장하지 않아요 · 샘플 대화는 가상 인물</p>
@@ -471,6 +486,7 @@ ul.plain{margin:0;padding-left:1.1em;font-size:14px}ul.plain li{margin:4px 0}
     conflict: /서운|짜증|됐어|그만해|그만하|왜\s?또|지쳤|지친|헤어지|헤어져|실망|화났|답답|싫어|미안/g,
     nostalgia: /생각나|좋았는데|그립|잘\s?지내|보고\s?싶|그때|미안했|다시/g,
     breakup: /헤어지|헤어져|그만하자|그만 만나|이별|끝내자/,
+    question: /\?|뭐\s?해|어때|어디야|했어\?|먹었어/g,
   };
   const cnt = (s, re) => (s.match(re) || []).length;
   const median = (a) => { if (!a.length) return null; const b = [...a].sort((x, y) => x - y), h = b.length >> 1; return b.length % 2 ? b[h] : (b[h - 1] + b[h]) / 2; };
@@ -501,6 +517,8 @@ ul.plain{margin:0;padding-left:1.1em;font-size:14px}ul.plain li{margin:4px 0}
       emoji: r1((mine.reduce((s, m) => s + cnt(m.text, WORDS.emoji) + (m.kind === "이모티콘" ? 1 : 0), 0) / n) * 100),
       affection: r1((mine.reduce((s, m) => s + cnt(m.text, WORDS.affection), 0) / n) * 100),
       conflict: r1((mine.reduce((s, m) => s + cnt(m.text, WORDS.conflict), 0) / n) * 100),
+      question: r1((mine.reduce((s, m) => s + Math.min(1, cnt(m.text, WORDS.question)), 0) / n) * 100),
+      night: mine.length ? Math.round((mine.filter((m) => { const h = m.t.getHours(); return h >= 23 || h < 4; }).length / mine.length) * 100) : null,
     };
   }
 
@@ -509,11 +527,12 @@ ul.plain{margin:0;padding-left:1.1em;font-size:14px}ul.plain li{margin:4px 0}
     if (msgs.length < 20) return { error: "메시지가 너무 적어요. 최소 20개 이상의 대화가 필요해요." };
     const names = [...new Set(msgs.map((m) => m.who))];
     const me = opts.me || names[1], other = opts.other || names.find((n) => n !== me);
+    const mode = opts.mode === "crush" || opts.mode === "dating" ? opts.mode : "breakup";
     // 이별 시점: 입력값 > 자동 감지(마지막 이별 단어)
     let breakAt = null;
-    if (opts.breakupDate) { const d = new Date(opts.breakupDate); breakAt = new Date(d.getFullYear(), d.getMonth(), d.getDate(), 23, 59); }
+    if (opts.breakupDate && mode === "breakup") { const d = new Date(opts.breakupDate); breakAt = new Date(d.getFullYear(), d.getMonth(), d.getDate(), 23, 59); }
     let breakAuto = false;
-    if (!breakAt) {
+    if (!breakAt && mode === "breakup") {
       for (let i = msgs.length - 1; i >= 0; i--) if (WORDS.breakup.test(msgs[i].text)) {
         // 이별 단어가 나온 대화 묶음이 끝나는 시점까지 (6시간 이상 끊기기 전)
         let j = i;
@@ -526,7 +545,9 @@ ul.plain{margin:0;padding-left:1.1em;font-size:14px}ul.plain li{margin:4px 0}
     const after = breakAt ? msgs.filter((m) => m.t > breakAt) : [];
     const bEnd = before.length ? before[before.length - 1].t : last;
     const early = before.filter((m) => m.t - first <= 30 * DAY);
-    const late = before.filter((m) => bEnd - m.t <= 30 * DAY);
+    let late = before.filter((m) => bEnd - m.t <= 30 * DAY);
+    // 짝사랑·연애중은 '최근'이 너무 적으면 마지막 100개로
+    if (mode !== "breakup" && late.length < 100) late = before.slice(-100);
 
     const P = (list) => ({ me: stats(list, msgs, me), other: stats(list, msgs, other) });
     const phase = { early: P(early), late: P(late), after: P(after) };
@@ -555,6 +576,10 @@ ul.plain{margin:0;padding-left:1.1em;font-size:14px}ul.plain li{margin:4px 0}
     const tOther = temp("other"), tMe = temp("me");
     monthly.forEach((m, i) => { m.other = tOther[i]; m.me = tMe[i]; });
 
+    if (mode !== "breakup") {
+      const r = relationSignals(mode, phase, monthly);
+      return { me, other, mode, format: opts.format, range: { first, last, total: msgs.length, days: Math.round((last - first) / DAY) + 1 }, breakup: null, phase, monthly, score: r.score, band: r.band, signals: r.signals };
+    }
     // 신호와 점수 (규칙 기반, 보장 아님)
     const E = phase.early.other, L = phase.late.other, A = phase.after.other;
     const sig = [];
@@ -592,15 +617,76 @@ ul.plain{margin:0;padding-left:1.1em;font-size:14px}ul.plain li{margin:4px 0}
     if (daysSince != null && daysSince > 365) add(-10, "neg", "이별 후 1년이 넘었어요", `${daysSince}일`);
 
     score = Math.max(5, Math.min(90, score));
-    const band = score >= 62 ? { key: "high", label: "가능성 있음", range: "높은 편" } : score >= 38 ? { key: "mid", label: "조건부 가능", range: "중간" } : { key: "low", label: "쉽지 않음", range: "낮은 편" };
+    const band = bandOf("breakup", score);
 
     return {
-      me, other, format: opts.format,
+      me, other, mode, format: opts.format,
       range: { first, last, total: msgs.length, days: Math.round((last - first) / DAY) + 1 },
       breakup: breakAt ? { at: breakAt, auto: breakAuto, daysSince } : null,
       phase, monthly, score, band,
       signals: sig.sort((a, b) => Math.abs(b.pts) - Math.abs(a.pts)),
     };
+  }
+
+  // 짝사랑·연애중: 최근 30일의 주고받음(짝사랑) 또는 초반 대비 최근 변화(연애중)
+  const BANDS = {
+    breakup: ["쉽지 않음", "조건부 가능", "가능성 있음"],
+    crush: ["친구 쪽에 가까워요", "아직 알 수 없어요", "마음 있어 보여요"],
+    dating: ["점검이 필요해요", "조금 식었어요", "따뜻해요"],
+  };
+  function bandOf(mode, score) {
+    const L = BANDS[mode], k = score >= 62 ? 2 : score >= 38 ? 1 : 0;
+    return { key: ["low", "mid", "high"][k], label: L[k], labels: L };
+  }
+  function relationSignals(mode, phase, monthly) {
+    const E = phase.early.other, R = phase.late.other, Rm = phase.late.me, Em = phase.early.me;
+    const sig = []; let score = 45;
+    const add = (pts, type, title, detail) => { score += pts; sig.push({ type, title, detail, pts }); };
+    const tr = monthly.length >= 2 ? monthly[monthly.length - 1].other - Math.max(...monthly.slice(0, -1).map((m) => m.other)) : null;
+    if (mode === "crush") {
+      if (R.initRate != null) {
+        if (R.initRate >= 45) add(10, "pos", "상대도 먼저 말을 걸어요", `최근 대화 시작 중 상대가 ${R.initRate}%`);
+        else if (R.initRate <= 20) add(-10, "neg", "대화는 주로 내가 시작해요", `최근 상대 선톡 비율 ${R.initRate}%`);
+        else add(0, "neu", "선톡은 반반에 가까워요", `상대 ${R.initRate}%`);
+      }
+      if (R.replyMin != null && Rm.replyMin != null) {
+        if (R.replyMin <= Rm.replyMin * 1.2) add(5, "pos", "상대 답장이 나만큼 빨라요", `상대 ${fmtMin(R.replyMin)} · 나 ${fmtMin(Rm.replyMin)}`);
+        else if (R.replyMin >= Rm.replyMin * 3 && R.replyMin > 30) add(-5, "neg", "상대 답장이 나보다 많이 느려요", `상대 ${fmtMin(R.replyMin)} · 나 ${fmtMin(Rm.replyMin)}`);
+      }
+      if (Rm.avgLen) {
+        if (R.avgLen >= Rm.avgLen * 0.8) add(5, "pos", "상대도 길게 답해요", `평균 길이 상대 ${R.avgLen}자 · 나 ${Rm.avgLen}자`);
+        else if (R.avgLen <= Rm.avgLen * 0.5) add(-5, "neg", "상대 답이 짧은 편이에요", `평균 길이 상대 ${R.avgLen}자 · 나 ${Rm.avgLen}자`);
+      }
+      if (R.question >= 15) add(5, "pos", "상대가 나에 대해 자주 물어봐요", `질문이 담긴 메시지 100개당 ${R.question}`);
+      if ((R.laugh || 0) + (R.emoji || 0) >= 30) add(5, "pos", "웃음과 이모티콘이 많아요", `100개당 웃음 ${R.laugh} · 이모티콘 ${R.emoji}`);
+      if (R.night >= 20) add(5, "pos", "늦은 밤에도 대화가 이어져요", `상대 메시지의 ${R.night}%가 밤 11시~새벽 4시`);
+      if (R.affection >= 3) add(5, "pos", "호감 표현이 보여요", `보고 싶다·좋아 같은 표현 100개당 ${R.affection}`);
+    } else {
+      if (E.replyMin != null && R.replyMin != null) {
+        const ratio = R.replyMin / Math.max(1, E.replyMin);
+        if (ratio >= 5) add(-10, "neg", "답장이 크게 느려졌어요", `연애 초반 ${fmtMin(E.replyMin)} → 최근 ${fmtMin(R.replyMin)}`);
+        else if (ratio >= 2) add(-5, "neg", "답장이 느려졌어요", `초반 ${fmtMin(E.replyMin)} → 최근 ${fmtMin(R.replyMin)}`);
+        else add(5, "pos", "답장 속도가 유지되고 있어요", `초반 ${fmtMin(E.replyMin)} → 최근 ${fmtMin(R.replyMin)}`);
+      }
+      if (E.initRate != null && R.initRate != null) {
+        if (E.initRate - R.initRate >= 25) add(-5, "neg", "상대가 먼저 연락하는 일이 줄었어요", `상대 선톡 비율 ${E.initRate}% → ${R.initRate}%`);
+        else if (R.initRate >= 40) add(5, "pos", "상대도 먼저 연락해요", `최근 상대 선톡 비율 ${R.initRate}%`);
+      }
+      if (E.affection > 5) {
+        if (R.affection <= E.affection * 0.25) add(-5, "neg", "애정 표현이 많이 줄었어요", `100개당 ${E.affection} → ${R.affection}`);
+        else if (R.affection >= E.affection * 0.6) add(5, "pos", "애정 표현이 유지되고 있어요", `100개당 ${E.affection} → ${R.affection}`);
+      }
+      const conf = ((Rm.conflict || 0) + (R.conflict || 0)) / 2;
+      if (conf >= 15) add(-10, "neg", "최근 서운함·갈등 표현이 많아요", `서운·짜증·지쳤 등 100개당 ${r1(conf)}`);
+      else if (conf <= 3) add(5, "pos", "최근 갈등 표현이 적어요", `100개당 ${r1(conf)}`);
+      if (E.perDay && R.perDay <= E.perDay * 0.3) add(-5, "neg", "대화량이 많이 줄었어요", `하루 ${E.perDay}개 → ${R.perDay}개`);
+    }
+    if (tr != null) {
+      if (tr >= 0) add(5, "pos", "대화 온도가 올라가고 있어요", "최근 달이 지난 달들보다 따뜻해요");
+      else if (tr <= -30) add(-5, "neg", "대화 온도가 내려가고 있어요", "가장 따뜻했던 달보다 많이 식었어요");
+    }
+    score = Math.max(5, Math.min(90, score));
+    return { score, band: bandOf(mode, score), signals: sig.sort((a, b) => Math.abs(b.pts) - Math.abs(a.pts)) };
   }
 
   function fmtMin(m) { if (m == null) return "-"; if (m < 1) return "1분 안"; if (m < 60) return `${Math.round(m)}분`; return `${r1(m / 60)}시간`; }
@@ -613,12 +699,19 @@ ul.plain{margin:0;padding-left:1.1em;font-size:14px}ul.plain li{margin:4px 0}
     const bt = res.breakup ? res.breakup.at : null;
     const lateMsgs = messages.filter((m) => (!bt || m.t <= bt) && res.range.last - m.t <= (bt ? res.range.last - bt + 30 * DAY : 30 * DAY));
     const afterMsgs = bt ? messages.filter((m) => m.t > bt) : [];
-    const pickLate = lateMsgs.filter((m) => m.kind === "text").slice(-50);
+    const pickLate = (res.mode && res.mode !== "breakup" ? messages : lateMsgs).filter((m) => m.kind === "text").slice(-50);
     const lines = [...pickLate, ...afterMsgs.slice(0, 30)]
       .filter((m, i, a) => a.indexOf(m) === i)
       .map((m) => `${m.t.getMonth() + 1}/${m.t.getDate()} ${String(m.t.getHours()).padStart(2, "0")}:${String(m.t.getMinutes()).padStart(2, "0")} ${nm[m.who] || "?"}: ${mask(m.text, nm)}`);
+    const MODE = { breakup: "이별 후 재회를 원함", crush: "짝사랑 중", dating: "연애 중" };
+    if (res.mode && res.mode !== "breakup") return {
+      상태: MODE[res.mode], 기간: `${res.range.days}일, 메시지 ${res.range.total}개`,
+      처음_상대: res.phase.early.other, 최근_상대: res.phase.late.other, 처음_나: res.phase.early.me, 최근_나: res.phase.late.me,
+      규칙_신호: res.signals.map((s) => `${s.type === "pos" ? "+" : s.type === "neg" ? "-" : "·"} ${s.title}: ${s.detail}`),
+      판단_구간: res.band.label, 발췌: lines,
+    };
     return {
-      기간: `${res.range.days}일, 메시지 ${res.range.total}개`,
+      상태: MODE.breakup, 기간: `${res.range.days}일, 메시지 ${res.range.total}개`,
       이별: res.breakup ? `${fmtDate(res.breakup.at)}${res.breakup.auto ? "(대화에서 자동 감지)" : ""}, 이후 ${res.breakup.daysSince}일` : "미확인",
       초반_상대: res.phase.early.other, 직전_상대: res.phase.late.other, 이별후_상대: res.phase.after.other,
       초반_나: res.phase.early.me, 직전_나: res.phase.late.me,
@@ -660,6 +753,7 @@ function go(id) {
   $("b-back").hidden = i === 0;
   const nx = ORDER[i + 1];
   $("b-next").textContent = cur === "s-up" ? "분석하기" : nx ? TO[nx] : "처음으로";
+  if (id === "s-up") applyMode();
   if (id === "s-rep") renderReport();
   if (id === "s-con") renderConsult();
   if (id === "s-tar") $("b-tai").textContent = S.res ? "카톡 결과와 엮어서 해석 듣기" : "카드 해석 듣기";
@@ -789,12 +883,30 @@ function capToMsgs(rows) {
   return out;
 }
 
+// ---------- 상태별 설정 ----------
+const MC = {
+  breakup: { head: "재회 가능성", len: "교제 기간", slots: ["그 사람 지금 마음", "나를 보는 눈", "다가가는 법"], role: "재회 상담 분석가", who: "헤어진 연인", causes: "이별 원인 가설", causesQ: "이별 원인 가설 2~3개", first: "첫 연락 문장 예시", firstQ: "첫 연락 문장 예시 2개, 부담 없고 짧게", guard: "재회를 보장하거나 확률 숫자를 말하지 않기", closed: "상대가 확실히 마음을 닫은 신호가 강하면 그 사실도 부드럽게 말하고 사용자의 회복을 함께 권하기", consult: "재회 컨설팅" },
+  crush: { head: "그 사람 마음", len: "알고 지낸 기간", slots: ["그 사람 지금 마음", "나를 보는 눈", "다가가는 법"], role: "짝사랑 상담 분석가", who: "사용자가 짝사랑하는 사람", causes: "그 사람 마음 읽기", causesQ: "상대 마음에 대한 해석 2~3개", first: "보내볼 만한 문장", firstQ: "부담 없이 보내볼 만한 문장 예시 2개, 짧게", guard: "고백 성공을 보장하거나 확률 숫자를 말하지 않기", closed: "상대가 관심이 없다는 신호가 강하면 그 사실도 부드럽게 말하고 사용자의 마음을 함께 챙기기", consult: "짝사랑 컨설팅" },
+  dating: { head: "우리 사이 온도", len: "사귄 기간", slots: ["그 사람 지금 마음", "우리 관계", "함께 할 일"], role: "연애 상담 분석가", who: "사용자의 현재 연인", causes: "요즘 관계가 이런 이유", causesQ: "관계 온도가 이렇게 된 이유 가설 2~3개", first: "건네볼 만한 말", firstQ: "오늘 건네볼 만한 말 예시 2개, 짧고 따뜻하게", guard: "관계의 미래를 단정하지 않기", closed: "관계에 심각한 문제 신호가 있으면 솔직하게 말하고 사용자의 마음도 함께 챙기기", consult: "연애 컨설팅" },
+};
+const mode = () => (MC[S.status] ? S.status : "breakup");
+const mc = () => MC[mode()];
+const slots = () => mc().slots;
+const radio = (n) => (document.querySelector(`input[name=${n}]:checked`) || {}).value || "";
+function applyMode() {
+  const m = mode();
+  for (const el of document.querySelectorAll("[data-m]")) el.hidden = el.dataset.m !== m;
+  $("l-len").textContent = mc().len;
+  for (const el of document.querySelectorAll(".cname")) el.textContent = mc().consult;
+}
+
 // ---------- 분석 ----------
 function runAnalysis() {
   const other = S.parts.find((n) => n !== S.me);
-  const ended = (document.querySelector("input[name=ended]:checked") || {}).value || "";
-  S.form = { len: $("i-len").value, date: $("i-date").value, ended, last: $("i-last").value };
-  const res = A.analyze(S.msgs, { me: S.me, other, whoEnded: ended || undefined, breakupDate: S.form.date || undefined });
+  const m = mode(), br = m === "breakup";
+  const ended = br ? radio("ended") : "";
+  S.form = { len: $("i-len").value, date: br ? $("i-date").value : "", ended, last: br ? $("i-last").value : "", rel: radio("rel"), conf: radio("conf"), worry: radio("worry") };
+  const res = A.analyze(S.msgs, { me: S.me, other, mode: m, whoEnded: ended || undefined, breakupDate: S.form.date || undefined });
   if (res.error) return showErr(res.error);
   S.res = res; S.aiReport = null; $("rp-ai").innerHTML = ""; $("b-rai").disabled = false;
   renderResult(); go("s-res");
@@ -804,9 +916,9 @@ function sigLi(s) { return `<li class="${s.type}"><span class="ic">${s.type === 
 function renderResult() {
   const r = S.res, b = BAND[r.band.key];
   const f = r.range.first, l = r.range.last;
-  $("r-range").textContent = `${r.other}님과의 대화 ${r.range.total.toLocaleString("ko-KR")}개 · ${r.range.days}일${r.breakup ? ` · 이별 ${r.breakup.at.getMonth() + 1}월 ${r.breakup.at.getDate()}일${r.breakup.auto ? "(대화에서 찾음)" : ""}` : " · 이별 시점을 찾지 못했어요"}`;
-  $("r-band").innerHTML = `<h2 style="margin:20px 0 0;font-size:15px;color:var(--mut);font-weight:500">재회 가능성</h2><div class="band-t">${esc(r.band.label)}</div>`;
-  const g = $("r-gauge"); [...g.querySelectorAll(".lab span")].forEach((d, i) => d.classList.toggle("on", i === b.i));
+  $("r-range").textContent = `${r.other}님과의 대화 ${r.range.total.toLocaleString("ko-KR")}개 · ${r.range.days}일${mode() !== "breakup" ? "" : r.breakup ? ` · 이별 ${r.breakup.at.getMonth() + 1}월 ${r.breakup.at.getDate()}일${r.breakup.auto ? "(대화에서 찾음)" : ""}` : " · 이별 시점을 찾지 못했어요"}`;
+  $("r-band").innerHTML = `<h2 style="margin:20px 0 0;font-size:15px;color:var(--mut);font-weight:500">${mc().head}</h2><div class="band-t">${esc(r.band.label)}</div>`;
+  const g = $("r-gauge"); [...g.querySelectorAll(".lab span")].forEach((d, i) => { d.classList.toggle("on", i === b.i); d.textContent = r.band.labels[i]; });
   [...g.querySelectorAll(".bar div")].forEach((d, i) => d.classList.toggle("on", i === b.i));
   $("lg-o").textContent = r.other;
   const top = r.signals.slice(0, 3), rest = r.signals.slice(3);
@@ -863,7 +975,6 @@ const CARDS = [
   ["XX", "심판", "Judgement", "다시 부르는 마음, 재평가", "과거에 머무름"],
   ["XXI", "세계", "The World", "한 바퀴 돌아 완성됨", "마무리되지 않은 일"],
 ];
-const SLOTS = ["그 사람 지금 마음", "나를 보는 눈", "다가가는 법"];
 function sym(i) {
   const g = "currentColor";
   const shapes = [
@@ -891,25 +1002,25 @@ function pickCard(k, el) {
   renderSpread(); updateNext();
 }
 function renderSpread() {
-  $("spread").innerHTML = SLOTS.map((sl, i) => {
+  $("spread").innerHTML = slots().map((sl, i) => {
     const p = S.picks[i];
     if (!p) return `<div><div class="slot">${sl}</div><div class="empty">${i + 1}번째 카드</div></div>`;
     const c = CARDS[p.card];
     return `<div><div class="slot">${sl}</div><div class="face${p.rev ? " rev" : ""}"><div class="no">${c[0]}</div><div class="sym">${sym(p.card)}</div><div class="nm">${c[1]}${p.rev ? " (역)" : ""}<small>${c[2]}</small></div></div></div>`;
   }).join("");
   if (S.picks.length === 3) {
-    $("t-read").hidden = false; $("t-read").innerHTML = S.picks.map((p, i) => { const c = CARDS[p.card]; return `<div class="read"><b>${SLOTS[i]} · ${c[1]}${p.rev ? " 역방향" : ""}</b>${p.rev ? c[4] : c[3]}</div>`; }).join("");
+    $("t-read").hidden = false; $("t-read").innerHTML = S.picks.map((p, i) => { const c = CARDS[p.card]; return `<div class="read"><b>${slots()[i]} · ${c[1]}${p.rev ? " 역방향" : ""}</b>${p.rev ? c[4] : c[3]}</div>`; }).join("");
     $("t-aiw").hidden = !sample; $("t-hint").textContent = "다시 하려면 카드 섞기";
   } else { $("t-read").innerHTML = ""; $("t-read").hidden = true; $("t-aiw").hidden = true; $("t-ai").hidden = true; }
 }
 $("b-tai").onclick = async () => {
   const out = $("t-ai"); out.hidden = false; out.textContent = "카드와 대화를 함께 읽는 중이에요...";
   $("b-tai").disabled = true;
-  const cards = S.picks.map((p, i) => `${SLOTS[i]}: ${CARDS[p.card][1]}${p.rev ? "(역방향)" : ""} - ${p.rev ? CARDS[p.card][4] : CARDS[p.card][3]}`).join("\n");
-  const rules = "첫 문장은 지금 상대 마음을 한 줄로. 마지막 문장은 사용자가 이번 주에 할 수 있는 작은 행동 하나. 미래를 단정하거나 재회를 보장하지 말고, 상대를 조종하는 방법은 제안하지 마세요. 마크다운 기호 없이 문장만.";
+  const cards = S.picks.map((p, i) => `${slots()[i]}: ${CARDS[p.card][1]}${p.rev ? "(역방향)" : ""} - ${p.rev ? CARDS[p.card][4] : CARDS[p.card][3]}`).join("\n");
+  const rules = "첫 문장은 지금 상대 마음을 한 줄로. 마지막 문장은 사용자가 이번 주에 할 수 있는 작은 행동 하나. 미래를 단정하거나 결과를 보장하지 말고, 상대를 조종하는 방법은 제안하지 마세요. 마크다운 기호 없이 문장만.";
   const prompt = S.res
-    ? `당신은 다정하지만 솔직한 연애 타로 리더예요. 사용자의 지금 상태는 「${STATUS[S.status||"breakup"].label}」이에요. 사용자가 그 사람을 떠올리며 직접 뽑은 카드 3장과, 두 사람의 카톡 기록에서 계산한 신호가 있어요. 카드의 상징을 카톡 신호와 연결해서 해요체로 7~9문장으로 풀어주세요. ${rules}\n\n[카드]\n${cards}\n\n[카톡 신호]\n${S.res.signals.slice(0, 5).map((s) => `${s.title} (${s.detail})`).join("\n")}\n재회 가능성 구간: ${S.res.band.label}`
-    : `당신은 다정하지만 솔직한 연애 타로 리더예요. 사용자의 지금 상태는 「${STATUS[S.status||"breakup"].label}」이에요. 사용자가 그 사람을 떠올리며 직접 뽑은 카드 3장을 세 자리(그 사람 지금 마음, 나를 보는 눈, 다가가는 법)의 흐름으로 이어서 해요체로 6~8문장으로 풀어주세요. ${rules}\n\n[카드]\n${cards}`;
+    ? `당신은 다정하지만 솔직한 연애 타로 리더예요. 사용자의 지금 상태는 「${STATUS[S.status||"breakup"].label}」이에요. 사용자가 그 사람을 떠올리며 직접 뽑은 카드 3장과, 두 사람의 카톡 기록에서 계산한 신호가 있어요. 카드의 상징을 카톡 신호와 연결해서 해요체로 7~9문장으로 풀어주세요. ${rules}\n\n[카드]\n${cards}\n\n[카톡 신호]\n${S.res.signals.slice(0, 5).map((s) => `${s.title} (${s.detail})`).join("\n")}\n${mc().head}: ${S.res.band.label}`
+    : `당신은 다정하지만 솔직한 연애 타로 리더예요. 사용자의 지금 상태는 「${STATUS[S.status||"breakup"].label}」이에요. 사용자가 그 사람을 떠올리며 직접 뽑은 카드 3장을 세 자리(${slots().join(", ")})의 흐름으로 이어서 해요체로 6~8문장으로 풀어주세요. ${rules}\n\n[카드]\n${cards}`;
   try {
     await sample(prompt,
       { onText: ({ text }) => { out.textContent = text; }, cache: false });
@@ -924,23 +1035,28 @@ function errMsg(e) {
 function renderReport() {
   const r = S.res;
   $("rp-sig").innerHTML = r.signals.map(sigLi).join("") || "<li>뚜렷한 신호가 없어요</li>";
-  const E = r.phase.early.other, L = r.phase.late.other, Af = r.phase.after.other;
-  const row = (lab, f, fm) => `<tr><td>${lab}</td><td>${fm(E[f])}</td><td>${fm(L[f])}</td><td>${r.breakup ? fm(Af[f]) : "-"}</td></tr>`;
+  const P = r.phase, m = mode();
+  const cols = m === "crush" ? [[esc(r.other) + " (최근)", P.late.other], ["나 (최근)", P.late.me]]
+    : m === "dating" ? [["연애 초반 30일", P.early.other], ["최근", P.late.other]]
+    : [["초반 30일", P.early.other], ["이별 전 30일", P.late.other], ["이별 후", r.breakup ? P.after.other : {}]];
+  $("rp-tabh").textContent = m === "crush" ? "상대와 나 비교" : "상대 지표 변화";
+  const row = (lab, f, fm) => `<tr><td>${lab}</td>${cols.map((c) => `<td>${fm(c[1][f])}</td>`).join("")}</tr>`;
   const num = (u) => (v) => (v == null ? "-" : v + u);
-  $("rp-tab").innerHTML = `<tr><th>${esc(r.other)}</th><th>초반 30일</th><th>이별 전 30일</th><th>이별 후</th></tr>` +
+  $("rp-tab").innerHTML = `<tr><th>${m === "crush" ? "" : esc(r.other)}</th>${cols.map((c) => `<th>${c[0]}</th>`).join("")}</tr>` +
     row("답장 속도", "replyMin", (v) => A.fmtMin(v)) + row("먼저 말 건 비율", "initRate", num("%")) + row("하루 메시지", "perDay", num("개")) +
-    row("평균 길이", "avgLen", num("자")) + row("웃음(100개당)", "laugh", num("")) + row("애정 표현(100개당)", "affection", num("")) + row("갈등 표현(100개당)", "conflict", num(""));
+    row("평균 길이", "avgLen", num("자")) + row("웃음(100개당)", "laugh", num("")) + row("애정 표현(100개당)", "affection", num("")) + row("갈등 표현(100개당)", "conflict", num("")) + (mode() === "crush" ? row("질문(100개당)", "question", num("")) + row("밤 11시~새벽 4시", "night", num("%")) : "");
   if (sample) { const pl = A.aiPayload(S.msgs, r); $("rp-aiinfo").textContent = `누르면 숫자 지표와 이름·번호를 가린 대화 발췌 ${pl.발췌.length}줄이 Claude에게 전달돼요.`; }
 }
 $("b-rai").onclick = async () => {
   const out = $("rp-ai"); out.innerHTML = `<div class="ai">대화를 읽고 정리하는 중이에요. 30초~1분 걸릴 수 있어요...</div>`;
   $("b-rai").disabled = true;
   const pl = A.aiPayload(S.msgs, S.res);
-  const form = `지금 상태: ${STATUS[S.status||"breakup"].label} / 교제 기간: ${S.form.len || "미입력"} / 이별을 말한 사람: ${S.form.ended === "me" ? "사용자" : S.form.ended === "other" ? "상대" : "미입력"} / 마지막 연락: ${S.form.last || "미입력"}`;
+  const F = S.form, u = (v) => v || "미입력", m = mode();
+  const form = `지금 상태: ${STATUS[m].label} / ${mc().len}: ${u(F.len)} / ` + (m === "breakup" ? `이별을 말한 사람: ${F.ended === "me" ? "사용자" : F.ended === "other" ? "상대" : "미입력"} / 마지막 연락: ${u(F.last)}` : m === "crush" ? `어떤 사이: ${u(F.rel)} / 고백: ${u(F.conf)}` : `요즘 고민: ${u(F.worry)}`);
   try {
-    const j = await sample.json(`당신은 재회 상담 분석가예요. 아래는 헤어진 연인과의 카카오톡 기록에서 계산한 지표, 규칙 기반 신호, 그리고 이름을 「나」 「상대」로 바꾼 최근 대화 발췌예요. 사용자(「나」)를 위해 솔직하고 따뜻하게 분석하세요.
-원칙: 재회를 보장하거나 확률 숫자를 말하지 않기. 상대를 조종·속이기·질투 유발·대리 연락 같은 방법은 제안하지 않기. 상대가 확실히 마음을 닫은 신호가 강하면 그 사실도 부드럽게 말하고 사용자의 회복을 함께 권하기. 모든 문장은 해요체.
-JSON 하나로만 답하세요: {"summary":"두세 문장 요약","causes":["이별 원인 가설 2~3개"],"partner":"상대 성향과 지금 상태 한두 문장","stage":"지금 단계 한 문장","actions":[{"title":"다음 행동","why":"이유 한 문장"}],"avoid":["하지 말아야 할 것 2개"],"firstMessages":["첫 연락 문장 예시 2개, 부담 없고 짧게"]}  actions는 정확히 3개.
+    const j = await sample.json(`당신은 ${mc().role}예요. 아래는 ${mc().who}과(와)의 카카오톡 기록에서 계산한 지표, 규칙 기반 신호, 그리고 이름을 「나」 「상대」로 바꾼 최근 대화 발췌예요. 사용자(「나」)를 위해 솔직하고 따뜻하게 분석하세요.
+원칙: ${mc().guard}. 상대를 조종·속이기·질투 유발·대리 연락 같은 방법은 제안하지 않기. ${mc().closed}. 모든 문장은 해요체.
+JSON 하나로만 답하세요: {"summary":"두세 문장 요약","causes":["${mc().causesQ}"],"partner":"상대 성향과 지금 상태 한두 문장","stage":"지금 단계 한 문장","actions":[{"title":"다음 행동","why":"이유 한 문장"}],"avoid":["하지 말아야 할 것 2개"],"firstMessages":["${mc().firstQ}"]}  actions는 정확히 3개.
 [사용자 입력] ${form}
 [분석 데이터] ${JSON.stringify(pl)}`, { modelTier: "default" });
     S.aiReport = j; renderAI(j);
@@ -949,11 +1065,11 @@ JSON 하나로만 답하세요: {"summary":"두세 문장 요약","causes":["이
 function renderAI(j) {
   const L = (a) => (Array.isArray(a) ? a : []);
   $("rp-ai").innerHTML = `<div class="ai">${esc(j.summary || "")}</div>
-<h3>이별 원인 가설</h3><ul class="plain">${L(j.causes).map((c) => `<li>${esc(c)}</li>`).join("")}</ul>
+<h3>${mc().causes}</h3><ul class="plain">${L(j.causes).map((c) => `<li>${esc(c)}</li>`).join("")}</ul>
 <h3>상대와 지금 단계</h3><p>${esc(j.partner || "")}</p><p><b>${esc(j.stage || "")}</b></p>
 <h3>다음 행동 3가지</h3><ol class="act">${L(j.actions).slice(0, 3).map((a) => `<li><b>${esc(a.title || "")}</b><br><span class="mut">${esc(a.why || "")}</span></li>`).join("")}</ol>
 <h3>하지 말아야 할 것</h3><ul class="plain">${L(j.avoid).map((c) => `<li>${esc(c)}</li>`).join("")}</ul>
-<h3>첫 연락 문장 예시</h3>${L(j.firstMessages).map((c) => `<div class="quote">${esc(c)}</div>`).join("")}
+<h3>${mc().first}</h3>${L(j.firstMessages).map((c) => `<div class="quote">${esc(c)}</div>`).join("")}
 <p class="mut">AI가 대화 기록을 바탕으로 쓴 참고 의견이에요. 결과를 보장하지 않아요.</p>`;
 }
 
@@ -964,8 +1080,8 @@ function renderConsult() {
 }
 $("b-copy").onclick = async () => {
   const r = S.res;
-  const lines = [`[상담 코드] ${S.code}`, `[재회 가능성] ${r.band.label}`, `[대화] ${r.range.total}개 · ${r.range.days}일${r.breakup ? ` · 이별 후 ${r.breakup.daysSince}일` : ""}`, "[신호]", ...r.signals.map((s) => `${s.type === "pos" ? "+" : s.type === "neg" ? "-" : "·"} ${s.title} (${s.detail})`)];
-  if (S.picks.length === 3) lines.push("[타로] " + S.picks.map((p, i) => `${SLOTS[i]} ${CARDS[p.card][1]}${p.rev ? "(역)" : ""}`).join(" / "));
+  const lines = [`[상담 코드] ${S.code}`, `[상태] ${STATUS[mode()].label}`, `[${mc().head}] ${r.band.label}`, `[대화] ${r.range.total}개 · ${r.range.days}일${r.breakup ? ` · 이별 후 ${r.breakup.daysSince}일` : ""}`, "[신호]", ...r.signals.map((s) => `${s.type === "pos" ? "+" : s.type === "neg" ? "-" : "·"} ${s.title} (${s.detail})`)];
+  if (S.picks.length === 3) lines.push("[타로] " + S.picks.map((p, i) => `${slots()[i]} ${CARDS[p.card][1]}${p.rev ? "(역)" : ""}`).join(" / "));
   if (S.aiReport) lines.push("[AI 요약] " + (S.aiReport.summary || ""), ...((S.aiReport.actions || []).map((a, i) => `${i + 1}. ${a.title}`)));
   try { await navigator.clipboard.writeText(lines.join("\n")); $("c-msg").textContent = "복사했어요. 카카오 채널 대화창에 붙여넣어 주세요."; }
   catch (e) { $("c-msg").textContent = "복사가 막혀 있어요. 아래 내용을 길게 눌러 복사해 주세요:\n" + lines.join(" / "); }
