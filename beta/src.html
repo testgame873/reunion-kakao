@@ -303,33 +303,172 @@ function pickMe(name) { const i = S.parts.indexOf(name); const r = document.quer
 $("i-ok").onchange = updateNext;
 function showErr(t) { $("up-err").textContent = t; $("up-err").hidden = false; $("parsed").hidden = !S.msgs; }
 
-// 캡처 → Claude가 읽기
-let sample = null, imgOK = false;
+// AI(Claude) 연결: 아티팩트 안에서만 됨. 캡처 읽기는 무료 OCR을 쓰므로 여기와 무관
+let sample = null;
 (async () => {
-  try {
-    sample = await claude.use("sample");
-    if (sample) { const lim = await sample.limits().catch(() => null); imgOK = !!(lim && lim.images); if (imgOK) $("cap-note").textContent += ` 한 번에 최대 ${lim.images.maxCount}장.`; }
-  } catch (e) { sample = null; }
+  try { sample = await claude.use("sample"); } catch (e) { sample = null; }
   if (!sample) { $("rp-aiinfo").textContent = "이 화면에서는 AI 해석을 쓸 수 없어요. 규칙 기반 결과만 보여드려요."; $("b-rai").hidden = true; }
-  if (!imgOK) { $("cap-note").textContent = "이 화면에서는 캡처 읽기를 쓸 수 없어요. 대화 파일을 올려주세요."; }
 })();
-$("f-cap").onchange = () => { $("b-cap").disabled = !(imgOK && $("f-cap").files.length); };
+
+// ---------- 캡처 → 무료 글자 인식(OCR, Tesseract.js, 브라우저 안에서만) ----------
+const OCR_SRC = "https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js";
+let ocrLib = null;
+function loadOCR() {
+  if (!ocrLib) ocrLib = new Promise((ok, no) => {
+    const s = document.createElement("script"); s.src = OCR_SRC;
+    s.onload = () => (window.Tesseract ? ok(window.Tesseract) : no(new Error("no Tesseract")));
+    s.onerror = () => { ocrLib = null; no(new Error("load failed")); };
+    document.head.append(s);
+  });
+  return ocrLib;
+}
+const KDATE = /(\d{4})\s*년\s*(\d{1,2})\s*월\s*(\d{1,2})\s*일/;
+const to24 = (ap, h, m) => { h = +h % 12; if (ap === "오후") h += 12; return `${String(h).padStart(2, "0")}:${m}`; };
+// 말풍선 색: 노랑(나) / 흰색(상대) / 그 외(배경·글자)
+function bubbleAt(px, x, y) {
+  const c = px(x, y); if (!c) return "bg";
+  const [r, g, b] = c;
+  if (r > 200 && g > 170 && b < 130 && r - b > 90) return "yellow";
+  if (r > 236 && g > 236 && b > 236) return "white";
+  return "bg";
+}
+// 노랑·흰색 덩어리를 찾아 말풍선 상자로 (격자 칸 단위로 이어진 영역 찾기)
+function findBubbles(px, W, H) {
+  const s = Math.max(2, Math.round(W / 360)), gw = Math.floor(W / s), gh = Math.floor(H / s);
+  const cls = new Uint8Array(gw * gh);
+  for (let gy = 0; gy < gh; gy++) for (let gx = 0; gx < gw; gx++) {
+    const b = bubbleAt(px, gx * s + s / 2, gy * s + s / 2); cls[gy * gw + gx] = b === "yellow" ? 1 : b === "white" ? 2 : 0;
+  }
+  const seen = new Uint8Array(gw * gh), out = [];
+  for (let i = 0; i < cls.length; i++) {
+    if (!cls[i] || seen[i]) continue;
+    const c = cls[i]; let x0 = 1e9, y0 = 1e9, x1 = -1, y1 = -1, n = 0; const st = [i]; seen[i] = 1;
+    while (st.length) {
+      const j = st.pop(), x = j % gw, y = (j / gw) | 0; n++;
+      if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
+      const nb = [x > 0 ? j - 1 : -1, x < gw - 1 ? j + 1 : -1, j - gw, j + gw];
+      for (const k of nb) if (k >= 0 && k < cls.length && !seen[k] && cls[k] === c) { seen[k] = 1; st.push(k); }
+    }
+    const b = { side: c === 1 ? "right" : "left", x0: x0 * s, y0: y0 * s, x1: (x1 + 1) * s, y1: (y1 + 1) * s };
+    const w = b.x1 - b.x0, h = b.y1 - b.y0;
+    if (w < W * 0.05 || h < W * 0.04 || w > W * 0.85 || b.y1 > H * 0.97) continue;
+    if (n < (w / s) * (h / s) * 0.4) continue;
+    out.push(b);
+  }
+  return out.sort((a, b) => a.y0 - b.y0);
+}
+function hasInk(px, r) {
+  let n = 0;
+  for (let y = r.top; y < r.top + r.height; y += 2) for (let x = r.left; x < r.left + r.width; x += 2) {
+    const c = px(x, y); if (c && c[0] + c[1] + c[2] < 400) n++;
+  }
+  return n > 6;
+}
+async function ocrImage(worker, file, onStep) {
+  const bmp = await createImageBitmap(file);
+  const W = bmp.width, H = bmp.height;
+  const cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+  const cx = cv.getContext("2d", { willReadFrequently: true }); cx.drawImage(bmp, 0, 0);
+  const img = cx.getImageData(0, 0, W, H).data;
+  const px = (x, y) => { x = Math.round(x); y = Math.round(y); if (x < 0 || y < 0 || x >= W || y >= H) return null; const i = (y * W + x) * 4; return [img[i], img[i + 1], img[i + 2]]; };
+  const crop = (r, k) => {
+    const c = document.createElement("canvas"); c.width = Math.max(1, Math.round(r.width * k)); c.height = Math.max(1, Math.round(r.height * k));
+    const g = c.getContext("2d"); g.imageSmoothingQuality = "high"; g.drawImage(cv, r.left, r.top, r.width, r.height, 0, 0, c.width, c.height); return c;
+  };
+  const bubbles = findBubbles(px, W, H);
+  // 1) 전체 한 번: 날짜 구분선, 대화방 제목, 상대 이름 (말풍선 바깥 글자만)
+  await worker.setParameters({ tessedit_pageseg_mode: "3" });
+  const { data } = await worker.recognize(cv, {}, { blocks: true });
+  const lines = (data.blocks || []).flatMap((b) => b.paragraphs.flatMap((p) => p.lines))
+    .map((l) => ({ text: l.text.replace(/\s+/g, " ").trim(), ...l.bbox })).filter((l) => l.text);
+  const inside = (l) => bubbles.some((b) => l.x0 >= b.x0 - 6 && l.x1 <= b.x1 + 6 && l.y0 >= b.y0 - 6 && l.y1 <= b.y1 + 6);
+  const items = []; let title = "", name = "";
+  for (const l of lines) {
+    if (inside(l)) continue;
+    const dm = l.text.match(KDATE);
+    if (dm) { items.push({ kind: "date", date: `${dm[1]}-${dm[2].padStart(2, "0")}-${dm[3].padStart(2, "0")}`, y: l.y0 }); continue; }
+    if (/\d{1,2}\s*[:;]\s*\d{2}/.test(l.text)) continue;
+    if (!title && l.y1 < H * 0.12 && Math.abs((l.x0 + l.x1) / 2 - W / 2) < W * 0.15) { title = l.text; continue; }
+    if (!name && l.text.length <= 12) {
+      const b = bubbles.find((b) => b.side === "left" && b.y0 - l.y1 > -4 && b.y0 - l.y1 < W * 0.05 && Math.abs(b.x0 - l.x0) < W * 0.05);
+      if (b) name = l.text;
+    }
+  }
+  // 2) 말풍선마다 따로 읽고, 옆의 시각도 읽기
+  await worker.setParameters({ tessedit_pageseg_mode: "6" });
+  for (let i = 0; i < bubbles.length; i++) {
+    const b = bubbles[i]; onStep && onStep(i + 1, bubbles.length);
+    const pad = Math.round(W * 0.006);
+    const r = { left: b.x0 + pad, top: b.y0 + pad, width: b.x1 - b.x0 - 2 * pad, height: b.y1 - b.y0 - 2 * pad };
+    const k = r.height < 90 ? 2 : 1;
+    const text = (await worker.recognize(crop(r, k))).data.text.replace(/\s+/g, " ").trim().replace(/^[^0-9A-Za-z가-힣ㄱ-ㅎㅏ-ㅣ]{1,2}\s+/, "");
+    const tw = Math.round(W * 0.26), th = Math.round(Math.min(W * 0.06, b.y1 - b.y0));
+    const tr = b.side === "right"
+      ? { left: Math.max(0, b.x0 - tw), top: b.y1 - th, width: Math.min(tw, b.x0) - 2, height: th }
+      : { left: b.x1 + 2, top: b.y1 - th, width: Math.min(tw, W - b.x1 - 2), height: th };
+    let time = "";
+    if (tr.width > 10 && hasInk(px, tr)) {
+      const t = (await worker.recognize(crop(tr, 2))).data.text.replace(/\s+/g, " ");
+      const m = t.match(/(?:오전|오후)\s*(\d{1,2})\s*[:;.,]?\s*(\d{2})(?!\d)/) || t.match(/(\d{1,2})\s*[:;]\s*(\d{2})/);
+      if (m && +m[1] <= 23 && +m[2] < 60) { const ap = /후/.test(t) ? "오후" : /전/.test(t) ? "오전" : ""; time = ap ? to24(ap, m[1], m[2]) : `${m[1].padStart(2, "0")}:${m[2]}`; }
+    }
+    if (text) items.push({ kind: "msg", side: b.side, text, time, y: b.y0 });
+  }
+  items.sort((a, b) => a.y - b.y);
+  return { items, title, name };
+}
+// 시각이 없는 말풍선은 같은 날 다음(없으면 이전) 시각으로 채운다
+function fillTimes(rows) {
+  let next = "";
+  for (let i = rows.length - 1; i >= 0; i--) { if (rows[i].date) next = ""; else if (rows[i].time) next = rows[i].time; else rows[i].time = next; }
+  let prev = "";
+  for (const r of rows) { if (r.date) prev = ""; else if (r.time) prev = r.time; else r.time = prev; }
+  return rows;
+}
+async function ocrFiles(files, onStatus) {
+  const T = await loadOCR();
+  onStatus("글자 인식 도구를 준비하는 중이에요 (처음 한 번 약 10~20초)");
+  const worker = await T.createWorker("kor", 1);
+  let title = "", name = "";
+  const rows = [];
+  try {
+    for (let f = 0; f < files.length; f++) {
+      onStatus(`${f + 1}/${files.length}장 살펴보는 중`);
+      const res = await ocrImage(worker, files[f], (i, n) => onStatus(`${f + 1}/${files.length}장 · 말풍선 ${i}/${n} 읽는 중`));
+      title = title || res.title.replace(/\s*\d+$/, ""); name = name || res.name;
+      const add = res.items.map((it) => (it.kind === "date" ? { date: it.date } : { side: it.side, text: it.text, time: it.time }));
+      // 앞 캡처와 겹치는 부분 건너뛰기
+      const prevMsgs = rows.filter((r) => r.text), newMsgs = add.filter((r) => r.text);
+      let skip = 0;
+      for (let k = Math.min(prevMsgs.length, newMsgs.length); k > 0; k--) {
+        if (newMsgs.slice(0, k).every((m, i) => { const p = prevMsgs[prevMsgs.length - k + i]; return p.side === m.side && p.text === m.text; })) { skip = k; break; }
+      }
+      let seen = 0;
+      for (const r of add) { if (r.text && seen < skip) { seen++; continue; } if (r.date && r.date === [...rows].reverse().find((x) => x.date)?.date) continue; rows.push(r); }
+    }
+  } finally { await worker.terminate(); }
+  fillTimes(rows);
+  const other = name || title || "상대";
+  return rows.map((r) => (r.text ? { ...r, name: r.side === "left" ? other : "" } : r));
+}
+window.TokiOCR = { ocrFiles };
+
+$("cap-note").textContent = "지금은 무료 글자 인식(OCR)으로 이 브라우저 안에서 캡처를 읽어요. 사진은 밖으로 나가지 않지만 글자를 잘못 읽을 수 있어서 대화 파일보다 정확도가 낮아요.";
+$("f-cap").onchange = () => { $("b-cap").disabled = !$("f-cap").files.length; };
 $("b-cap").onclick = async () => {
   const files = [...$("f-cap").files];
-  const out = $("cap-out"); out.hidden = false; out.textContent = "캡처를 읽는 중이에요...";
+  const out = $("cap-out"); out.hidden = false; out.textContent = "글자 인식 도구를 불러오는 중이에요...";
   $("b-cap").disabled = true;
   try {
-    const rows = await sample.json(
-      "이 이미지들은 카카오톡 대화방 캡처이며 위에서 아래, 첫 장부터 순서대로입니다. 보이는 메시지를 순서대로 JSON 배열로만 답하세요. " +
-      '각 항목: {"side":"left"|"right","name":"왼쪽 말풍선 위 이름, 없으면 빈 문자열","date":"YYYY-MM-DD 또는 빈 문자열(화면의 날짜 구분선 기준)","time":"HH:MM 24시간 또는 빈 문자열","text":"메시지 내용"}. ' +
-      "오른쪽 노란 말풍선이 사용자 본인입니다. 사진은 text를 \"사진\", 이모티콘은 \"이모티콘\"으로. 시스템 안내 문구는 빼세요. 예: [{\"side\":\"left\",\"name\":\"민호\",\"date\":\"2026-10-08\",\"time\":\"22:10\",\"text\":\"잘 지내?\"}]",
-      { images: files, modelTier: "default" });
-    const msgs = capToMsgs(Array.isArray(rows) ? rows : []);
-    if (msgs.length < 20) { out.textContent = `메시지 ${msgs.length}개를 읽었어요. 분석하려면 20개 이상 필요해요. 캡처를 더 올려주세요.`; return; }
-    out.textContent = `메시지 ${msgs.length}개를 읽었어요.`;
+    const rows = await ocrFiles(files, (t) => { out.textContent = t; });
+    const msgs = capToMsgs(rows);
+    const mine = msgs.filter((m) => m.who === "나").length;
+    if (msgs.length < 20) { out.textContent = `메시지 ${msgs.length}개를 읽었어요(나 ${mine} · 상대 ${msgs.length - mine}). 분석하려면 20개 이상 필요해요. 캡처를 더 올려주세요.`; return; }
+    out.textContent = `메시지 ${msgs.length}개를 읽었어요(나 ${mine} · 상대 ${msgs.length - mine}). 무료 OCR이라 일부 글자가 틀릴 수 있어요.`;
     setParsed(msgs, ["나", msgs.find((m) => m.who !== "나")?.who || "상대"], "capture"); pickMe("나");
   } catch (e) {
-    out.textContent = e.code === "not_granted" ? "Claude 사용을 허용해야 캡처를 읽을 수 있어요." : e.code === "rate_limited" ? "잠시 뒤에 다시 시도해 주세요." : e.code === "image_rejected" ? "읽을 수 없는 이미지가 있어요. 다른 캡처로 시도해 주세요." : "캡처를 읽지 못했어요. 다시 시도해 주세요.";
+    out.textContent = "캡처를 읽지 못했어요. 인터넷 연결을 확인하고 다시 시도해 주세요.";
+    console.error(e);
   } finally { $("b-cap").disabled = !$("f-cap").files.length; }
 };
 function capToMsgs(rows) {
@@ -340,7 +479,7 @@ function capToMsgs(rows) {
     if (!r || !r.text) continue;
     if (/^\d{4}-\d{2}-\d{2}$/.test(r.date || "")) { const [y, m, d] = r.date.split("-").map(Number); day = new Date(y, m - 1, d); prev = -1; }
     let mins = prev < 0 ? 12 * 60 : prev + 1;
-    if (/^\d{1,2}:\d{2}$/.test(r.time || "")) { const [h, mi] = r.time.split(":").map(Number); mins = h * 60 + mi; if (prev >= 0 && mins < prev) { day = new Date(day.getTime() + 864e5); } }
+    if (/^\d{1,2}:\d{2}$/.test(r.time || "")) { const [h, mi] = r.time.split(":").map(Number); mins = h * 60 + mi; if (prev >= 0 && mins < prev - 60) { day = new Date(day.getTime() + 864e5); } }
     prev = mins;
     const t = new Date(day.getFullYear(), day.getMonth(), day.getDate(), 0, mins);
     const text = String(r.text);
