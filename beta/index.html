@@ -359,9 +359,87 @@ select,input[type=date]{min-height:52px}
 .opt:last-child .pick:hover,.opt:last-child .pick:focus-visible{background:#8e3aa3;border-color:#8e3aa3;color:#fff}
 .face:has(.sym.img){aspect-ratio:auto}
 .face .sym.img img{height:auto;aspect-ratio:300/514}
+
+/* ---------- 심플/확장 전환 ---------- */
+.viewsw{position:fixed;top:10px;right:60px;z-index:40;display:flex;padding:3px;border-radius:999px;border:1px solid var(--line);background:color-mix(in srgb,#fff 85%,transparent);backdrop-filter:blur(6px)}
+.viewsw button{border:0;background:transparent;border-radius:999px;min-height:32px;padding:0 14px;font-size:.8rem;font-weight:600;color:var(--mut);cursor:pointer;font-family:"Pretendard Variable",Pretendard,sans-serif}
+.viewsw button[aria-checked="true"]{background:var(--rose);color:var(--ink)}
+@media (max-width:760px){.top .in{padding-right:190px}}
+.xhome{display:none}
+html[data-view="x"] .xhome{display:block}
+html[data-view="x"] #intro{display:none}
+/* ---------- 확장 홈 ---------- */
+.xhome{max-width:1180px;margin:0 auto;padding:0 4px 60px;font-family:"Pretendard Variable",Pretendard,sans-serif}
+.xnav{display:flex;align-items:center;gap:24px;min-height:72px;padding-right:190px}
+.xlogo{font-size:2rem;font-weight:900;letter-spacing:-.04em;font-family:var(--font),"Pretendard Variable",sans-serif}
+.xnav ul{display:flex;list-style:none;margin:0 auto;padding:0}
+.xnav li+li{border-left:1px solid var(--line)}
+.xnav li button{border:0;background:none;padding:6px 22px;font-size:.95rem;font-weight:600;color:var(--ink);cursor:pointer;display:flex;flex-direction:column;align-items:center}
+.xnav li button:disabled{color:var(--faint);cursor:default}
+.xnav li button small,.xfeat small{font-size:.65rem;font-weight:500}
+.xnav li button:not(:disabled):hover{color:var(--rose-d)}
+.xlogin{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--ink);border-radius:999px;background:#fff;padding:8px 18px;font-size:.85rem;font-weight:600;opacity:.45;cursor:default}
+.xlogin svg,.xst svg,.xic svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.xhero{display:grid;grid-template-columns:1fr 1.15fr;gap:48px;align-items:center;padding:48px 0 40px}
+.xl{border-right:1px solid var(--line);padding-right:40px}
+.xeyebrow{margin:0 0 6px;font-weight:700;color:var(--rose-d)}
+.xbig{position:relative;display:inline-block;margin:0;font-size:clamp(5rem,11vw,9rem);font-weight:900;letter-spacing:-.06em;line-height:1;font-family:var(--font),"Pretendard Variable",sans-serif}
+.xhearts{position:absolute;right:-.45em;top:-.05em;width:.42em;fill:none;stroke:#f0b400;stroke-width:3}
+.xtag{margin:22px 0 10px;font-size:clamp(1.2rem,2vw,1.6rem);font-weight:800;line-height:1.35;letter-spacing:-.02em}
+.xdesc{margin:0;color:var(--mut);line-height:1.7}
+.xq{margin:0 0 18px;font-size:clamp(1.3rem,2vw,1.7rem);font-weight:800}
+.xstates{display:flex;flex-wrap:wrap;gap:12px}
+.xst{display:inline-flex;align-items:center;gap:8px;min-height:60px;padding:0 26px;border-radius:999px;border:1px solid var(--line);background:#fff;font-size:1.05rem;font-weight:700;cursor:pointer;color:var(--ink)}
+.xst:hover{border-color:#f0c22b}
+.xst[aria-checked="true"]{background:var(--rose);border-color:var(--rose)}
+.xpick{margin-top:26px;width:100%;display:flex;align-items:center;justify-content:space-between;gap:16px;text-align:left;border:0;border-radius:22px;padding:24px 28px;background:linear-gradient(110deg,#fff3c4,#fffaf0 70%);cursor:pointer;color:var(--ink);box-shadow:0 10px 26px rgba(210,160,0,.1)}
+.xpick-t{display:flex;flex-direction:column;gap:6px}
+.xkicker{font-size:.72rem;font-weight:700;letter-spacing:.2em;color:var(--rose-d)}
+.xpick b{font-size:1.3rem;font-weight:800}
+.xpick span span,.xpick-t>span:last-child{color:var(--mut);font-size:.92rem}
+.xpick i{font-style:normal;display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--rose);color:var(--ink);margin-left:6px}
+.xbook{width:150px;flex:none}
+.xfeat{list-style:none;margin:12px 0 0;padding:22px 10px;display:grid;grid-template-columns:repeat(4,1fr);background:#fff8de;border-radius:22px}
+.xfeat li+li{border-left:1px solid var(--line)}
+.xfeat button{width:100%;display:flex;align-items:center;gap:14px;border:0;background:none;padding:6px 18px;text-align:left;cursor:pointer;color:var(--ink)}
+.xfeat button:disabled{cursor:default;opacity:.55}
+.xfeat button:not(:disabled):hover b{color:var(--rose-d)}
+.xic{flex:none;display:grid;place-items:center;width:56px;height:56px;border-radius:50%;background:#ffeaa0;color:#8a5a00}
+.xic svg{width:26px;height:26px}
+.xfeat b{display:block;font-size:1.02rem;font-weight:800}
+.xfeat small{display:block;color:var(--mut);font-size:.8rem;margin-top:2px}
+.xcta-w{text-align:center;margin-top:40px}
+.xcta{display:inline-flex;align-items:center;gap:14px;min-height:76px;padding:0 70px;border:0;border-radius:999px;background:#5a4210;color:#fff;font-size:1.5rem;font-weight:800;cursor:pointer;box-shadow:0 12px 26px rgba(90,66,16,.25)}
+.xcta:hover{background:#3f2e0a}
+.xmsg{min-height:1.4em;margin:12px 0 0;color:var(--rose-d);font-weight:600}
+html[data-view="x"] body.home main{padding-top:0}
+@media (max-width:900px){
+  .xnav{flex-wrap:wrap;padding:8px 0 0;gap:8px}
+  .xnav ul{order:3;width:100%;justify-content:center;margin:0}
+  .xnav li button{padding:6px 10px;font-size:.85rem}
+  .xlogin{display:none}
+  .xhero{grid-template-columns:1fr;gap:28px;padding-top:28px}
+  .xl{border-right:0;padding-right:0;text-align:center}
+  .xfeat{grid-template-columns:1fr 1fr;gap:6px}
+  .xfeat li+li{border-left:0}
+  .xbook{width:96px}
+  .xcta{padding:0 36px;font-size:1.2rem;min-height:64px}
+}
+.xnav li button{min-height:40px;justify-content:center}
+.xnav ul{align-items:center}
+.xlogo{line-height:1}
+@media (max-width:600px){
+  .xfeat{grid-template-columns:1fr;padding:10px}
+  .xfeat li+li{border-top:1px solid var(--line)}
+  .xfeat button{padding:12px 10px}
+  .xic{width:46px;height:46px}
+}
 </style>
 </head>
 <body class="home">
+<div class="viewsw" role="radiogroup" aria-label="화면 보기">
+<button role="radio" data-view="simple" aria-checked="true">심플</button><button role="radio" data-view="x" aria-checked="false">확장</button>
+</div>
 <button class="gear" id="b-set" aria-label="설정" aria-expanded="false" aria-controls="setp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4Z"/><path d="M19.4 13.5a7.6 7.6 0 0 0 0-3l2-1.6-2-3.4-2.4 1a7.6 7.6 0 0 0-2.6-1.5L14 2.5h-4l-.4 2.5A7.6 7.6 0 0 0 7 6.5l-2.4-1-2 3.4 2 1.6a7.6 7.6 0 0 0 0 3l-2 1.6 2 3.4 2.4-1a7.6 7.6 0 0 0 2.6 1.5l.4 2.5h4l.4-2.5a7.6 7.6 0 0 0 2.6-1.5l2.4 1 2-3.4Z"/></svg></button>
 <div class="setp" id="setp" hidden role="dialog" aria-label="설정">
 <p class="setp-h">글꼴</p>
@@ -378,6 +456,45 @@ select,input[type=date]{min-height:52px}
 <main>
 <!-- 1. 시작 -->
 <section class="scr on" id="s-home">
+<div class="xhome" id="xhome">
+<nav class="xnav" aria-label="메뉴">
+<span class="xlogo">토키</span>
+<ul>
+<li><button data-go="test">연애테스트</button></li>
+<li><button disabled title="준비 중이에요">궁합분석</button></li>
+<li><button disabled title="준비 중이에요">연애가이드</button></li>
+<li><button data-go="test">상담/리포트</button></li>
+</ul>
+<button class="xlogin" disabled title="준비 중이에요"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>로그인</button>
+</nav>
+<div class="xhero">
+<div class="xl">
+<p class="xeyebrow">연애 심리 분석 플랫폼</p>
+<h1 class="xbig">토키<svg class="xhearts" viewBox="0 0 60 70" aria-hidden="true"><path d="M22 34s-14-8.5-14-19a7.5 7.5 0 0 1 14-4 7.5 7.5 0 0 1 14 4c0 10.5-14 19-14 19Z"/><path d="M44 62s-9-5.5-9-12.3a4.9 4.9 0 0 1 9-2.6 4.9 4.9 0 0 1 9 2.6C53 56.5 44 62 44 62Z"/></svg></h1>
+<p class="xtag">내 연애 성향과 관계를<br>데이터로 분석하는 연애 테스트</p>
+<p class="xdesc">카톡 대화의 흐름과 타로까지,<br>지금 당신의 연애를 더 정확하게 알아보세요.</p>
+</div>
+<div class="xr">
+<h2 class="xq">지금 나의 연애 상태는?</h2>
+<div class="xstates" role="radiogroup" aria-label="연애 상태">
+<button class="xst" role="radio" aria-checked="false" data-s="crush"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z"/></svg>짝사랑 중</button>
+<button class="xst" role="radio" aria-checked="false" data-s="dating"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z"/><path d="M17 21s-4-2.5-4-5.6a2.3 2.3 0 0 1 4-1.5 2.3 2.3 0 0 1 4 1.5c0 3.1-4 5.6-4 5.6Z"/></svg>연애 중</button>
+<button class="xst" role="radio" aria-checked="false" data-s="breakup"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z"/><path d="M12 7.4 10.5 11l3 2-2 4"/></svg>이별/재회</button>
+</div>
+<button class="xpick" data-go="dating-kakao">
+<span class="xpick-t"><span class="xkicker">TODAY'S PICK</span><b>지금 우리, 잘 맞고 있는 걸까?</b><span>카톡 대화로 관계의 온도를 진단해보세요. <i aria-hidden="true">→</i></span></span>
+<svg class="xbook" viewBox="0 0 160 120" aria-hidden="true"><path d="M80 24c-18-10-44-12-66-6v86c22-6 48-4 66 6 18-10 44-12 66-6V18c-22-6-48-4-66 6Z" fill="#fffaf0" stroke="#e8cf86" stroke-width="2"/><path d="M80 24v86" stroke="#e8cf86" stroke-width="2"/><path d="M114 74s-14-8-14-18a7 7 0 0 1 14-3 7 7 0 0 1 14 3c0 10-14 18-14 18Z" fill="none" stroke="#e0a800" stroke-width="2.4"/></svg>
+</button>
+</div>
+</div>
+<ul class="xfeat">
+<li><button disabled title="준비 중이에요"><span class="xic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M8.5 10h7M8.5 14h7M8.5 18h4"/></svg></span><span><b>연애 성향 분석</b><small>나는 어떤 연애 스타일일까? · 준비 중</small></span></button></li>
+<li><button data-go="tarot"><span class="xic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z"/></svg></span><span><b>속마음 타로</b><small>그 사람의 지금 마음은?</small></span></button></li>
+<li><button data-go="dating-kakao"><span class="xic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16M7 20v-6M12 20V8M17 20v-9"/></svg></span><span><b>현재 관계 분석</b><small>우리 관계, 지금 어떤 단계일까?</small></span></button></li>
+<li><button data-go="breakup-kakao"><span class="xic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 0 1-14 5.3M4 12a8 8 0 0 1 14-5.3M18 3v4h-4M6 21v-4h4"/></svg></span><span><b>이별/재회 가능성</b><small>다시 이어질 수 있을까?</small></span></button></li>
+</ul>
+<div class="xcta-w"><button class="xcta" data-go="test">연애 테스트 시작하기 <span aria-hidden="true">›</span></button><p class="xmsg" id="xmsg" aria-live="polite"></p></div>
+</div>
 <div class="intro" id="intro">
 <div class="brandbox"><svg class="bicon" viewBox="0 0 120 110" aria-hidden="true"><path d="M60 22c-26 0-46 15-46 35 0 11 6 21 16 27l-6 16 19-11c5 2 11 3 17 3 26 0 46-15 46-35S86 22 60 22z" fill="none" stroke="#f2b705" stroke-width="7" stroke-linejoin="round"/><path d="M60 71c-11-8-18-14-18-21 0-5 4-9 9-9 4 0 7 2 9 5 2-3 5-5 9-5 5 0 9 4 9 9 0 7-7 13-18 21z" fill="#ffd23f"/><path d="M92 6l-5 12M104 14l-10 7" stroke="#ffd23f" stroke-width="5" stroke-linecap="round"/></svg><div class="btext"><h1 class="logo" id="logo">토키</h1><p class="sub">연애 심리 · 관계 분석</p></div></div>
 <div class="side" id="side">
@@ -981,6 +1098,30 @@ for (const b of document.querySelectorAll(".st")) b.onclick = () => {
 };
 $("e-kakao").onclick = () => { ORDER = FLOWS.kakao; go("s-up"); };
 $("e-tarot").onclick = () => { ORDER = FLOWS.tarot; go("s-tar"); };
+// ---------- 심플 / 확장 화면 ----------
+function setView(v) {
+  v = v === "x" ? "x" : "simple";
+  document.documentElement.dataset.view = v;
+  document.querySelectorAll(".viewsw button").forEach((b) => b.setAttribute("aria-checked", String(b.dataset.view === v)));
+  try { localStorage.setItem("toki-view", v); } catch (e) {}
+}
+let savedView = ""; try { savedView = localStorage.getItem("toki-view") || ""; } catch (e) {}
+setView(savedView);
+document.querySelectorAll(".viewsw button").forEach((b) => (b.onclick = () => { setView(b.dataset.view); if (cur !== "s-home") go("s-home"); }));
+function pickStatus(st) {
+  const b = document.querySelector(`.st[data-s="${st}"]`); if (b) b.click();
+  document.querySelectorAll(".xst").forEach((x) => x.setAttribute("aria-checked", String(x.dataset.s === st)));
+  $("xmsg").textContent = "";
+}
+document.querySelectorAll(".xst").forEach((x) => (x.onclick = () => pickStatus(x.dataset.s)));
+document.querySelectorAll("#xhome [data-go]").forEach((b) => (b.onclick = () => {
+  const g = b.dataset.go;
+  if (g === "dating-kakao") pickStatus("dating");
+  if (g === "breakup-kakao") pickStatus("breakup");
+  if (!S.status) { $("xmsg").textContent = "먼저 지금 나의 연애 상태를 골라주세요."; document.querySelector(".xst").focus(); return; }
+  if (g === "tarot") $("e-tarot").click(); else $("e-kakao").click();
+}));
+
 function updateNext() {
   let ok = true;
   if (cur === "s-up") ok = !!(S.msgs && S.me && $("i-ok").checked);
