@@ -325,6 +325,20 @@ select,input[type=date]{min-height:52px}
 .act li::before{width:28px;height:28px}
 .side-in{width:560px}
 @media(max-width:760px){.side-in{width:min(440px,92vw)}}
+
+/* ---------- 무료 맛보기 / 유료 전체 분석 ---------- */
+.quick{background:#fff;border:1px solid var(--line);border-radius:20px;padding:22px 22px 20px;margin:20px 0 8px;box-shadow:0 10px 30px rgba(176,111,121,.08)}
+.quick .eyebrow{color:var(--rose)}
+.quick h2{margin:0 0 12px}
+.quick h2 em{font-style:normal;color:var(--rose);margin-left:4px}
+.quick h2 em.t-cool{color:var(--mut)}
+.qk-open{margin:0 0 12px;color:#5b4c4f;line-height:1.75}
+.qk{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.qk li{background:var(--soft);border-radius:12px;padding:10px 14px;line-height:1.65}
+.qk-close{margin:14px 0 0;font-weight:600;line-height:1.7}
+.fullhd{margin:40px 0 0;padding-top:28px;border-top:1px solid var(--line)}
+.fullhd h2{margin:6px 0 0}
+.pay{display:inline-block;font-size:.75rem;font-weight:700;color:var(--rose-d);border:1px solid var(--rose);border-radius:999px;padding:2px 10px;font-family:"Pretendard Variable",Pretendard,sans-serif}
 </style>
 </head>
 <body class="home">
@@ -401,7 +415,7 @@ select,input[type=date]{min-height:52px}
 </ol></details>
 </div>
 <div id="p-cap" hidden>
-<label class="drop"><b>카톡 캡처 이미지</b>위에서 아래 순서대로 골라주세요
+<label class="drop"><b>카톡 캡처 이미지</b>위에서 아래 순서대로 골라주세요 (최대 10장)
 <input type="file" id="f-cap" accept="image/*" multiple></label>
 <p class="mut" id="cap-note" style="margin-top:10px">캡처는 Claude가 글자를 읽어서 대화로 바꿔요. 보이는 구간만 분석돼서 파일보다 덜 정확해요.</p>
 <button class="btn" id="b-cap" disabled>캡처 읽기</button>
@@ -443,6 +457,10 @@ select,input[type=date]{min-height:52px}
 <section class="scr" id="s-res">
 <p class="eyebrow">Result</p>
 <p class="mut" id="r-range" style="margin:0"></p>
+<div class="quick" id="r-quick"></div>
+<div class="fullhd"><span class="pay">유료 · 베타 기간 무료</span><h2>전체 대화 분석</h2><p class="mut" style="margin:4px 0 0">처음부터 지금까지 대화가 어떻게 흘러왔는지 봐요.</p></div>
+<p class="info" id="r-short" hidden></p>
+<div id="r-full">
 <div id="r-band"></div>
 <div class="gauge" id="r-gauge"><div class="bar"><div></div><div></div><div></div></div><div class="lab"><span>쉽지 않음</span><span>조건부 가능</span><span>가능성 있음</span></div></div>
 <p class="mut">대화 기록으로 본 경향이며 결과를 보장하지 않아요.</p>
@@ -456,6 +474,7 @@ select,input[type=date]{min-height:52px}
 <div class="card">
 <ul class="sig" id="r-top"></ul>
 <div class="lock" id="r-lock"><ul class="sig" id="r-rest"></ul><div class="ov"><span id="r-lockt"></span></div></div>
+</div>
 </div>
 </section>
 
@@ -634,7 +653,7 @@ select,input[type=date]{min-height:52px}
 
   function analyze(messages, opts = {}) {
     const msgs = messages;
-    if (msgs.length < 20) return { error: "메시지가 너무 적어요. 최소 20개 이상의 대화가 필요해요." };
+    if (msgs.length < 5) return { error: "메시지가 너무 적어요. 최소 5개 이상의 대화가 필요해요." };
     const names = [...new Set(msgs.map((m) => m.who))];
     const me = opts.me || names[1], other = opts.other || names.find((n) => n !== me);
     const mode = opts.mode === "crush" || opts.mode === "dating" ? opts.mode : "breakup";
@@ -831,7 +850,37 @@ select,input[type=date]{min-height:52px}
     };
   }
 
-  const api = { parse, analyze, mask, aiPayload, fmtMin };
+  // 무료 맛보기: 최근 메시지 20개만으로 지금의 온도
+  function quick(messages, opts = {}) {
+    const all = messages, recent = all.slice(-20);
+    const names = [...new Set(all.map((m) => m.who))];
+    const me = opts.me || names[1], other = opts.other || names.find((n) => n !== me);
+    const O = stats(recent, all, other), M = stats(recent, all, me);
+    const count = (who, re) => recent.filter((m) => m.who === who).reduce((s, m) => s + Math.min(1, cnt(m.text, re)), 0);
+    const init = { me: 0, other: 0 };
+    const before = all[all.length - recent.length - 1];
+    recent.forEach((m, i) => {
+      const prev = i ? recent[i - 1] : before;
+      if (!prev || m.t - prev.t >= 3 * HOUR) { if (m.who === other) init.other++; else if (m.who === me) init.me++; }
+    });
+    const q = {
+      n: recent.length, me, other, O, M, init,
+      qO: count(other, WORDS.question), warmO: count(other, WORDS.laugh) + count(other, WORDS.emoji) + recent.filter((m) => m.who === other && m.kind === "이모티콘").length,
+      affO: count(other, WORDS.affection),
+    };
+    let p = 0;
+    if (O.replyMin != null) p += O.replyMin <= 10 ? 1 : O.replyMin >= 120 ? -1 : 0;
+    if (O.share != null) p += O.share >= 45 ? 1 : O.share <= 30 ? -1 : 0;
+    if (q.qO > 0) p++;
+    if (q.warmO > 0) p++;
+    if (q.affO > 0) p++;
+    if (init.other > 0) p++;
+    q.points = p;
+    q.temp = p >= 3 ? "warm" : p >= 1 ? "mid" : "cool";
+    return q;
+  }
+
+  const api = { parse, analyze, quick, mask, aiPayload, fmtMin };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.KakaoAnalyzer = api;
 })(typeof window !== "undefined" ? window : globalThis);
@@ -936,7 +985,9 @@ drop.addEventListener("dragover", (e) => { e.preventDefault(); drop.classList.ad
 drop.addEventListener("dragleave", () => drop.classList.remove("over"));
 drop.addEventListener("drop", (e) => { e.preventDefault(); drop.classList.remove("over"); if (e.dataTransfer.files[0]) readFile(e.dataTransfer.files[0]); });
 $("f-file").onchange = (e) => e.target.files[0] && readFile(e.target.files[0]);
+const MIN_MSGS = 5, MAX_CAPS = 10, MAX_FILE_MB = 50;
 async function readFile(f) {
+  if (f.size > MAX_FILE_MB * 1024 * 1024) return showErr(`파일이 너무 커요. ${MAX_FILE_MB}MB 이하만 올릴 수 있어요. 카톡에서 기간을 줄여 내보내 주세요.`);
   const buf = await f.arrayBuffer();
   let text = new TextDecoder("utf-8").decode(buf);
   if ((text.match(/\uFFFD/g) || []).length > 20) { try { text = new TextDecoder("euc-kr").decode(buf); } catch (e) {} }
@@ -950,7 +1001,8 @@ $("b-sample").onclick = async () => {
 };
 function loadText(text, src) {
   const p = A.parse(text);
-  if (p.messages.length < 20 || p.participants.length < 2) return showErr("카톡 대화 형식을 찾지 못했어요. 내보내기 파일이 맞는지 확인해 주세요.");
+  if (!p.messages.length || p.participants.length < 2) return showErr("카톡 대화 형식을 찾지 못했어요. 내보내기 파일이 맞는지 확인해 주세요.");
+  if (p.messages.length < MIN_MSGS) return showErr(`메시지가 ${p.messages.length}개예요. 최소 ${MIN_MSGS}개 이상 있어야 볼 수 있어요.`);
   setParsed(p.messages, p.participants.slice(0, 2).map((x) => x.name), src);
   if (src === "sample") { pickMe("지수"); }
 }
@@ -1118,7 +1170,14 @@ async function ocrFiles(files, onStatus) {
 window.TokiOCR = { ocrFiles };
 
 $("cap-note").textContent = "지금은 무료 글자 인식(OCR)으로 이 브라우저 안에서 캡처를 읽어요. 사진은 밖으로 나가지 않지만 글자를 잘못 읽을 수 있어서 대화 파일보다 정확도가 낮아요.";
-$("f-cap").onchange = () => { $("b-cap").disabled = !$("f-cap").files.length; };
+$("f-cap").onchange = () => {
+  const n = $("f-cap").files.length, over = n > MAX_CAPS;
+  $("b-cap").disabled = !n || over;
+  const out = $("cap-out");
+  if (over) { out.hidden = false; out.textContent = `캡처는 한 번에 최대 ${MAX_CAPS}장까지 올릴 수 있어요. 지금 ${n}장을 골랐어요.`; }
+  else if (n) { out.hidden = false; out.textContent = `캡처 ${n}장을 골랐어요. '캡처 읽기'를 눌러주세요.`; }
+  else out.hidden = true;
+};
 $("b-cap").onclick = async () => {
   const files = [...$("f-cap").files];
   const out = $("cap-out"); out.hidden = false; out.textContent = "글자 인식 도구를 불러오는 중이에요...";
@@ -1127,13 +1186,13 @@ $("b-cap").onclick = async () => {
     const rows = await ocrFiles(files, (t) => { out.textContent = t; });
     const msgs = capToMsgs(rows);
     const mine = msgs.filter((m) => m.who === "나").length;
-    if (msgs.length < 20) { out.textContent = `메시지 ${msgs.length}개를 읽었어요(나 ${mine} · 상대 ${msgs.length - mine}). 분석하려면 20개 이상 필요해요. 캡처를 더 올려주세요.`; return; }
+    if (msgs.length < MIN_MSGS) { out.textContent = `메시지 ${msgs.length}개를 읽었어요(나 ${mine} · 상대 ${msgs.length - mine}). 최소 ${MIN_MSGS}개 이상 필요해요. 캡처를 더 올려주세요.`; return; }
     out.textContent = `메시지 ${msgs.length}개를 읽었어요(나 ${mine} · 상대 ${msgs.length - mine}). 무료 OCR이라 일부 글자가 틀릴 수 있어요.`;
     setParsed(msgs, ["나", msgs.find((m) => m.who !== "나")?.who || "상대"], "capture"); pickMe("나");
   } catch (e) {
     out.textContent = "캡처를 읽지 못했어요. 인터넷 연결을 확인하고 다시 시도해 주세요.";
     console.error(e);
-  } finally { $("b-cap").disabled = !$("f-cap").files.length; }
+  } finally { $("b-cap").disabled = !$("f-cap").files.length || $("f-cap").files.length > MAX_CAPS; }
 };
 function capToMsgs(rows) {
   const other = (rows.find((r) => r.side === "left" && r.name) || {}).name || "상대";
@@ -1177,12 +1236,53 @@ function runAnalysis() {
   S.form = { len: $("i-len").value, date: br ? $("i-date").value : "", ended, last: br ? $("i-last").value : "", rel: radio("rel"), conf: radio("conf"), worry: radio("worry") };
   const res = A.analyze(S.msgs, { me: S.me, other, mode: m, whoEnded: ended || undefined, breakupDate: S.form.date || undefined });
   if (res.error) return showErr(res.error);
-  S.res = res; S.aiReport = null; $("rp-ai").innerHTML = ""; $("b-rai").disabled = false;
+  S.res = res; S.quick = A.quick(S.msgs, { me: S.me, other }); S.aiReport = null; $("rp-ai").innerHTML = ""; $("b-rai").disabled = false;
   renderResult(); go("s-res");
 }
 const BAND = { high: { i: 2 }, mid: { i: 1 }, low: { i: 0 } };
 function sigLi(s) { return `<li class="${s.type}"><span class="ic">${s.type === "pos" ? "+" : s.type === "neg" ? "−" : "·"}</span><div><b>${esc(s.title)}</b><small>${esc(s.detail)}</small></div></li>`; }
+// 무료 맛보기: 최근 20개, 공감 섞어서
+const QUICK = {
+  open: {
+    breakup: "헤어진 뒤에 다시 대화를 들여다보는 건 생각보다 큰 용기가 필요한 일이에요. 여기까지 와 준 마음, 충분히 이해해요.",
+    crush: "한 마디 한 마디 괜히 신경 쓰이고, 답장 하나에 하루 기분이 달라지죠. 그 마음 정말 자연스러운 거예요.",
+    dating: "요즘 대화가 마음에 걸렸다면, 그만큼 이 관계를 아끼고 있다는 뜻이에요.",
+  },
+  temp: { warm: "따뜻해요", mid: "미지근해요", cool: "조금 서늘해요" },
+  close: {
+    breakup: { warm: "아직 마음의 문이 완전히 닫혀 있진 않아 보여요. 서두르지 말고 지금처럼 편안한 대화를 이어가 보세요.", mid: "확실하게 말하긴 아직 일러요. 그래도 대화가 이어지고 있다는 것만으로도 의미가 있어요.", cool: "지금은 상대의 마음이 조금 멀어 보여요. 짧은 대화로 본 것이니 너무 단정하지 말고, 내 마음을 먼저 돌보는 것도 잊지 마세요." },
+    crush: { warm: "호감의 신호가 꽤 보여요. 조금 더 용기 내도 괜찮을 것 같아요.", mid: "아직은 판단하기 이른 단계예요. 대화를 조금 더 쌓다 보면 마음이 보일 거예요.", cool: "지금은 상대가 조금 조심스러워 보여요. 부담 주지 않는 가벼운 대화부터 천천히 가 봐요." },
+    dating: { warm: "서로를 향한 온기가 잘 느껴지는 대화예요. 지금의 다정함을 그대로 이어가면 돼요.", mid: "조금 무뎌진 부분이 있지만 오래 만나면 누구에게나 오는 시기예요. 작은 관심 표현 하나가 분위기를 바꿔 줘요.", cool: "요즘 대화가 조금 서늘하게 느껴질 수 있어요. 서로 탓하기보다 지금 마음을 솔직하게 나눠 보는 게 좋아요." },
+  },
+};
+function renderQuick() {
+  const q = S.quick, m = mode(), o = esc(q.other), O = q.O, obs = [];
+  if (O.replyMin != null) {
+    const t = A.fmtMin(O.replyMin);
+    if (O.replyMin <= 10) obs.push(`${o}님 답장이 보통 ${t} 안에 와요. 대화를 이어가고 싶은 마음이 느껴져요.`);
+    else if (O.replyMin >= 120) obs.push(`${o}님 답장이 조금 느린 편이에요(보통 ${t}). 바쁘거나 여유가 없을 수도 있으니 답장 속도만으로 너무 서운해하지 않아도 돼요.`);
+    else obs.push(`${o}님 답장은 보통 ${t} 정도 걸려요. 무리 없이 이어지는 속도예요.`);
+  }
+  if (O.share != null) {
+    if (O.share >= 45) obs.push(`최근 대화에서 ${o}님도 나만큼 말하고 있어요(${O.share}%). 한쪽만 애쓰는 대화는 아니에요.`);
+    else if (O.share <= 30) obs.push(`지금은 내가 조금 더 많이 말하고 있어요(${o}님 ${O.share}%). 조급해하지 말고 ${o}님 속도에 맞춰 봐도 괜찮아요.`);
+  }
+  obs.push(q.qO > 0 ? `${o}님이 나에게 질문을 ${q.qO}번 했어요. 나를 궁금해한다는 건 좋은 신호예요.` : `${o}님이 아직 먼저 질문하진 않았어요. 가벼운 질문으로 대화를 열어 주면 이어가기 쉬워요.`);
+  if (q.warmO > 0) obs.push("웃음이나 이모티콘이 섞여 있어서 분위기는 편안해 보여요.");
+  if (q.init.other > 0) obs.push(`${o}님이 먼저 말을 건 순간도 있었어요.`);
+  $("r-quick").innerHTML = `<p class="eyebrow">무료 · 최근 대화 ${q.n}개로 본 지금</p>
+<h2>지금 대화 온도 <em class="t-${q.temp}">${QUICK.temp[q.temp]}</em></h2>
+<p class="qk-open">${QUICK.open[m]}</p>
+<ul class="qk">${obs.slice(0, 4).map((x) => `<li>${x}</li>`).join("")}</ul>
+<p class="qk-close">${QUICK.close[m][q.temp]}</p>
+<p class="mut" style="margin:10px 0 0">최근 대화 몇 개로 본 가벼운 해석이에요.</p>`;
+}
 function renderResult() {
+  renderQuick();
+  const short = S.msgs.length < 20;
+  $("r-full").hidden = short;
+  $("r-short").hidden = !short;
+  if (short) $("r-short").textContent = `대화가 짧아서(메시지 ${S.msgs.length}개) 전체 흐름 분석은 어려워요. 카톡 대화 파일이나 캡처를 더 올리면 처음부터 지금까지의 변화를 볼 수 있어요.`;
   const r = S.res, b = BAND[r.band.key];
   const f = r.range.first, l = r.range.last;
   $("r-range").textContent = `${r.other}님과의 대화 ${r.range.total.toLocaleString("ko-KR")}개 · ${r.range.days}일${mode() !== "breakup" ? "" : r.breakup ? ` · 이별 ${r.breakup.at.getMonth() + 1}월 ${r.breakup.at.getDate()}일${r.breakup.auto ? "(대화에서 찾음)" : ""}` : " · 이별 시점을 찾지 못했어요"}`;

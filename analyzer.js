@@ -116,7 +116,7 @@
 
   function analyze(messages, opts = {}) {
     const msgs = messages;
-    if (msgs.length < 20) return { error: "메시지가 너무 적어요. 최소 20개 이상의 대화가 필요해요." };
+    if (msgs.length < 5) return { error: "메시지가 너무 적어요. 최소 5개 이상의 대화가 필요해요." };
     const names = [...new Set(msgs.map((m) => m.who))];
     const me = opts.me || names[1], other = opts.other || names.find((n) => n !== me);
     const mode = opts.mode === "crush" || opts.mode === "dating" ? opts.mode : "breakup";
@@ -313,7 +313,37 @@
     };
   }
 
-  const api = { parse, analyze, mask, aiPayload, fmtMin };
+  // 무료 맛보기: 최근 메시지 20개만으로 지금의 온도
+  function quick(messages, opts = {}) {
+    const all = messages, recent = all.slice(-20);
+    const names = [...new Set(all.map((m) => m.who))];
+    const me = opts.me || names[1], other = opts.other || names.find((n) => n !== me);
+    const O = stats(recent, all, other), M = stats(recent, all, me);
+    const count = (who, re) => recent.filter((m) => m.who === who).reduce((s, m) => s + Math.min(1, cnt(m.text, re)), 0);
+    const init = { me: 0, other: 0 };
+    const before = all[all.length - recent.length - 1];
+    recent.forEach((m, i) => {
+      const prev = i ? recent[i - 1] : before;
+      if (!prev || m.t - prev.t >= 3 * HOUR) { if (m.who === other) init.other++; else if (m.who === me) init.me++; }
+    });
+    const q = {
+      n: recent.length, me, other, O, M, init,
+      qO: count(other, WORDS.question), warmO: count(other, WORDS.laugh) + count(other, WORDS.emoji) + recent.filter((m) => m.who === other && m.kind === "이모티콘").length,
+      affO: count(other, WORDS.affection),
+    };
+    let p = 0;
+    if (O.replyMin != null) p += O.replyMin <= 10 ? 1 : O.replyMin >= 120 ? -1 : 0;
+    if (O.share != null) p += O.share >= 45 ? 1 : O.share <= 30 ? -1 : 0;
+    if (q.qO > 0) p++;
+    if (q.warmO > 0) p++;
+    if (q.affO > 0) p++;
+    if (init.other > 0) p++;
+    q.points = p;
+    q.temp = p >= 3 ? "warm" : p >= 1 ? "mid" : "cool";
+    return q;
+  }
+
+  const api = { parse, analyze, quick, mask, aiPayload, fmtMin };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.KakaoAnalyzer = api;
 })(typeof window !== "undefined" ? window : globalThis);
