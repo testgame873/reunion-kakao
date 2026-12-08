@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>다시, 우리 (베타)</title>
-<meta name="claude:search" content="카카오톡 대화 내보내기 파일이나 캡처를 올리면 브라우저에서 대화 온도와 신호를 계산해 재회 가능성 구간을 보여주고, 직접 섞어 뽑는 속마음 타로와 AI 리포트, 상담 코드까지 이어지는 베타 웹앱. 종이색 바탕에 먹색 글자와 얇은 선, 알약 버튼의 차분한 화면이고 샘플 대화로 바로 체험할 수 있다.">
+<title>토키 (베타)</title>
+<meta name="claude:search" content="토키: 첫 화면에 토키라는 이름이 그라데이션으로 번지듯 나타나고 2초 뒤 카톡과 타로 버튼이 생기는 재회 분석 베타. 카톡 대화 파일이나 캡처로 대화 온도와 재회 가능성 구간을 계산하고, 직접 뽑는 속마음 타로, 상세 리포트, 상담 코드까지 이어진다.">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>/* VOICE everyday: 새벽에 혼자 여는 앱, 다정하고 솔직하게
@@ -33,7 +33,6 @@ button{cursor:pointer}button:disabled{cursor:default}
 .prog i{display:block;height:2px;width:0;background:var(--ink);transition:width .3s}
 
 main{max-width:680px;margin:0 auto;padding:36px 20px 120px}
-body.home main{padding-bottom:56px}
 .eyebrow{font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);margin:0 0 10px}
 h1{font-size:clamp(30px,7vw,46px);line-height:1.15;letter-spacing:-.025em;font-weight:600;margin:0;text-wrap:balance}
 h2{font-size:clamp(22px,5vw,28px);line-height:1.3;letter-spacing:-.02em;font-weight:600;margin:0 0 6px;text-wrap:balance}
@@ -68,29 +67,38 @@ body.home .dock{display:none}
 .err{color:var(--danger);font-size:14px;font-weight:500;margin-top:12px}
 .rule{border:0;border-top:1px solid var(--line);margin:32px 0}
 
-/* 홈 */
-.hero{text-align:center;padding:28px 0 8px}
-.hero .brand{font-size:clamp(44px,12vw,68px);letter-spacing:-.04em;font-weight:700}
-.hero .tag{color:var(--mut);font-size:16px;margin:16px auto 0;max-width:30ch}
-.entry{display:grid;gap:12px;margin-top:36px}
-@media(min-width:560px){.entry{grid-template-columns:1fr 1fr}}
-.ent{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:4px;border-radius:16px;padding:22px 20px 20px;border:1px solid var(--line);background:var(--white);transition:border-color .15s,transform .2s}
-.ent:hover{border-color:var(--ink);transform:translateY(-1px)}
-.ent .ei{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--soft);margin-bottom:12px}
-.ent .ei svg{width:20px;height:20px}
-.ent.dark{background:var(--ink);color:#fff;border-color:var(--ink)}
-.ent.dark .ei{background:#ffffff1f}
-.ent.dark small{color:#ffffffa6}
-.ent b{font-size:17px;font-weight:600;letter-spacing:-.01em}
-.ent small{font-size:13px;color:var(--mut);line-height:1.5}
-.ent .go{margin-top:14px;font-size:12px;font-weight:600;letter-spacing:.06em}
-.how{list-style:none;padding:0;margin:0;display:grid;gap:0;border-top:1px solid var(--line)}
-.how li{display:grid;grid-template-columns:32px minmax(0,1fr);gap:12px;padding:14px 0;border-bottom:1px solid var(--line);font-size:14px}
-.how li span{font-size:12px;color:var(--faint);font-variant-numeric:tabular-nums;padding-top:2px}
-.how li b{display:block;font-weight:600}
-.how li small{color:var(--mut);font-size:13px}
-.prom{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:16px 0 0;padding:0;list-style:none}
-.prom li{font-size:12px;color:var(--mut);border:1px solid var(--line);background:var(--white);border-radius:999px;padding:4px 12px}
+/* 홈: 토키 로고가 그라데이션으로 번지듯 나타나고, 2초 뒤 버튼 두 개 */
+body.home .top{display:none}
+body.home main{padding:0 20px;max-width:none}
+.intro{min-height:100vh;min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:44px;padding:40px 0 18vh}
+.logo{font-size:clamp(92px,26vw,184px);font-weight:800;letter-spacing:-.06em;line-height:1;margin:0;padding:0 .06em;
+  background:linear-gradient(110deg,#161514 0%,#161514 40%,#9a9288 50%,#161514 60%,#161514 100%);background-size:300% 100%;background-position:100% 0;
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  -webkit-mask-image:linear-gradient(90deg,#000 0%,#000 40%,transparent 60%,transparent 100%);mask-image:linear-gradient(90deg,#000 0%,#000 40%,transparent 60%,transparent 100%);
+  -webkit-mask-size:300% 100%;mask-size:300% 100%;-webkit-mask-position:100% 0;mask-position:100% 0}
+.intro.play .logo{animation:reveal 1.6s cubic-bezier(.4,0,.2,1) .15s both,shine 3.2s ease-in-out 1.6s both}
+@keyframes reveal{from{-webkit-mask-position:100% 0;mask-position:100% 0;filter:blur(10px);transform:translateY(6px)}to{-webkit-mask-position:0 0;mask-position:0 0;filter:blur(0);transform:none}}
+@keyframes shine{from{background-position:100% 0}to{background-position:0 0}}
+.opts{display:flex;gap:12px;opacity:0;pointer-events:none}
+.intro.play .opts{animation:rise .7s ease 2s both}
+.intro.done .opts{pointer-events:auto}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none;pointer-events:auto}}
+.opt{position:relative}
+.pick{display:inline-flex;align-items:center;gap:8px;min-height:52px;padding:0 30px;border-radius:999px;border:1px solid var(--line);background:var(--white);font-size:16px;font-weight:600;letter-spacing:-.01em;transition:background .2s,color .2s,border-color .2s}
+.pick svg{width:18px;height:18px}
+.pick:hover,.pick:focus-visible{background:var(--ink);border-color:var(--ink);color:#fff}
+.tip{position:absolute;top:calc(100% + 12px);left:50%;width:min(300px,86vw);transform:translate(-50%,-4px);background:var(--white);border:1px solid var(--line);border-radius:16px;padding:16px 18px;box-shadow:0 12px 32px #1615141a;opacity:0;visibility:hidden;transition:opacity .2s,transform .2s,visibility .2s;z-index:5;text-align:left}
+.opt:first-child .tip{left:0;transform:translate(0,-4px)}
+.opt:last-child .tip{left:auto;right:0;transform:translate(0,-4px)}
+.opt:hover .tip,.opt:focus-within .tip{opacity:1;visibility:visible;transform:translate(0,0)}
+.tip b{display:block;font-size:14px;font-weight:600;margin-bottom:6px}
+.tip p{font-size:13px;color:var(--mut);line-height:1.6;margin:0 0 10px}
+.tip ol{margin:0 0 10px;padding:10px 0 0;border-top:1px solid var(--line);list-style:none;counter-reset:s;font-size:13px}
+.tip li{counter-increment:s;padding:2px 0}
+.tip li::before{content:counter(s);display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--soft);font-size:11px;font-weight:600;margin-right:8px}
+.tip small{font-size:11px;color:var(--faint)}
+@media(hover:none){.tip{display:none}}
+@media(prefers-reduced-motion:reduce){.intro.play .logo{animation:none;-webkit-mask-image:none;mask-image:none}.intro.play .opts{animation:none;opacity:1}.intro .opts{pointer-events:auto}}
 details{border:1px solid var(--line);background:var(--white);border-radius:12px;padding:14px 16px;margin:12px 0}
 summary{cursor:pointer;font-weight:600;font-size:14px}
 details ol{padding-left:1.2em;margin:10px 0 0;font-size:14px;color:var(--mut)}
@@ -203,43 +211,36 @@ ul.plain{margin:0;padding-left:1.1em;font-size:14px}ul.plain li{margin:4px 0}
 </head>
 <body class="home">
 <header class="top">
-<div class="in"><button class="mark" id="b-logo" aria-label="처음으로">다시, 우리</button><span class="beta">BETA</span><span class="steps" id="steps"></span></div>
+<div class="in"><button class="mark" id="b-logo" aria-label="처음으로">토키</button><span class="beta">BETA</span><span class="steps" id="steps"></span></div>
 <div class="prog" aria-hidden="true"><i id="prog"></i></div>
 </header>
 
 <main>
 <!-- 1. 시작 -->
 <section class="scr on" id="s-home">
-<div class="hero">
-<p class="eyebrow">Reunion · Talk · Tarot</p>
-<h1 class="brand">다시, 우리</h1>
-<p class="tag">헤어진 그 사람, 다시 만날 수 있을까요?<br>대화 기록과 타로로 같이 봐드릴게요.</p>
+<div class="intro">
+<h1 class="logo" id="logo">토키</h1>
+<div class="opts" id="opts">
+<div class="opt">
+<button class="pick" id="e-kakao" aria-describedby="tip-k"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4C7 4 3 7.2 3 11.1c0 2.5 1.6 4.7 4.1 6L6.3 20.5l3.8-2.5c.6.1 1.2.2 1.9.2 5 0 9-3.2 9-7.1S17 4 12 4z" fill="currentColor"/></svg>카톡</button>
+<div class="tip" id="tip-k" role="tooltip">
+<b>카톡으로 재회 가능성 보기</b>
+<p>그 사람과의 대화에서 답장 속도, 먼저 말 건 비율, 말투 온도가 어떻게 변했는지 계산해 가능성을 세 구간으로 보여드려요.</p>
+<ol><li>카톡 대화방 ≡ → 대화 내보내기</li><li>파일이나 캡처 올리기</li><li>결과와 신호 확인</li></ol>
+<small>무료 · 약 1분 · 원문은 저장하지 않아요</small>
 </div>
-<div class="entry">
-<button class="ent" id="e-kakao"><span class="ei" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 4C7 4 3 7.2 3 11.1c0 2.5 1.6 4.7 4.1 6L6.3 20.5l3.8-2.5c.6.1 1.2.2 1.9.2 5 0 9-3.2 9-7.1S17 4 12 4z" fill="currentColor"/></svg></span><b>카톡으로 재회 가능성 보기</b><small>대화 파일이나 캡처를 올리면 답장 속도·선톡·말투 온도로 분석해요</small><span class="go">무료 · 약 1분 →</span></button>
-<button class="ent dark" id="e-tarot"><span class="ei" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="6" y="3" width="12" height="18" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 8l1.3 2.8 3 .3-2.3 2 .7 3-2.7-1.6-2.7 1.6.7-3-2.3-2 3-.3z" fill="currentColor"/></svg></span><b>그 사람 속마음 타로</b><small>그 사람을 떠올리며 카드를 직접 섞고 세 장을 골라요</small><span class="go">무료 · 하루 1회 →</span></button>
 </div>
-<ul class="prom">
-<li>원문은 저장하지 않아요</li>
-<li>이름·번호 자동 가림</li>
-<li>결과를 보장하지 않아요</li>
-</ul>
-<hr class="rule">
-<p class="eyebrow">How it works</p>
-<ol class="how">
-<li><span>01</span><div><b>대화 올리기</b><small>카톡 내보내기 파일(.txt·.csv) 또는 캡처 이미지</small></div></li>
-<li><span>02</span><div><b>대화 온도 보기</b><small>월별 온도 그래프와 가능성 세 구간, 가장 큰 신호</small></div></li>
-<li><span>03</span><div><b>속마음 타로</b><small>직접 뽑은 세 장을 카톡 결과와 엮어서 풀이</small></div></li>
-<li><span>04</span><div><b>리포트와 상담</b><small>다음 행동 세 가지, 상담 코드로 카카오 채널 상담</small></div></li>
-</ol>
-<details><summary>카톡 대화 내보내기 방법</summary>
-<ol>
-<li><b>PC</b> 대화방 → 오른쪽 위 메뉴(≡) → 대화 내용 → 대화 내보내기 → .txt 저장</li>
-<li><b>안드로이드</b> 대화방 → ≡ → 설정 → 대화 내용 내보내기 → 텍스트만 보내기</li>
-<li><b>아이폰</b> 대화방 → ≡ → 설정 → 대화 내용 내보내기 → 텍스트 메시지만 → 파일 앱에 저장</li>
-<li>파일이 어려우면 캡처 이미지로도 돼요</li>
-</ol></details>
-<p class="foot">베타 기간에는 상세 리포트까지 무료예요. 결과는 새로고침하면 사라져요.</p>
+<div class="opt">
+<button class="pick" id="e-tarot" aria-describedby="tip-t"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="3" width="12" height="18" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 8l1.3 2.8 3 .3-2.3 2 .7 3-2.7-1.6-2.7 1.6.7-3-2.3-2 3-.3z" fill="currentColor"/></svg>타로</button>
+<div class="tip" id="tip-t" role="tooltip">
+<b>그 사람 속마음 타로</b>
+<p>그 사람을 떠올리며 직접 뽑은 카드 세 장으로 지금 마음, 나를 보는 눈, 다가가는 법을 읽어드려요.</p>
+<ol><li>카드 섞기</li><li>마음 가는 카드 세 장 고르기</li><li>풀이 보기</li></ol>
+<small>무료 · 하루 1회</small>
+</div>
+</div>
+</div>
+</div>
 </section>
 
 <!-- 2. 업로드 -->
@@ -255,6 +256,12 @@ ul.plain{margin:0;padding-left:1.1em;font-size:14px}ul.plain li{margin:4px 0}
 <label class="drop" id="drop"><b>카톡 내보내기 파일</b>.txt 또는 .csv를 고르거나 여기로 끌어다 놓으세요
 <input type="file" id="f-file" accept=".txt,.csv,text/plain,text/csv"></label>
 <div class="alt">파일이 없나요? <button class="btn sm" id="b-sample">샘플 대화로 체험</button><span>가상 인물의 대화예요</span></div>
+<details><summary>카톡 대화 내보내기 방법</summary>
+<ol>
+<li><b>PC</b> 대화방 → 오른쪽 위 메뉴(≡) → 대화 내용 → 대화 내보내기 → .txt 저장</li>
+<li><b>안드로이드</b> 대화방 → ≡ → 설정 → 대화 내용 내보내기 → 텍스트만 보내기</li>
+<li><b>아이폰</b> 대화방 → ≡ → 설정 → 대화 내용 내보내기 → 텍스트 메시지만 → 파일 앱에 저장</li>
+</ol></details>
 </div>
 <div id="p-cap" hidden>
 <label class="drop"><b>카톡 캡처 이미지</b>위에서 아래 순서대로 골라주세요
@@ -350,7 +357,7 @@ ul.plain{margin:0;padding-left:1.1em;font-size:14px}ul.plain li{margin:4px 0}
 <tr><td>재회 컨설팅 4주</td><td>지침 + 상황별 대응, 애프터 3회</td><td>190,000원</td></tr>
 </table></div>
 <p class="mut" style="margin-top:10px">첫 3분 안에 맞지 않으면 전액 환불(정식 버전 정책 초안)</p>
-<p class="foot">다시, 우리 베타 · 결과는 대화 기록으로 본 경향이며 보장하지 않아요 · 샘플 대화는 가상 인물</p>
+<p class="foot">토키 베타 · 결과는 대화 기록으로 본 경향이며 보장하지 않아요 · 샘플 대화는 가상 인물</p>
 </section>
 </main>
 
@@ -619,6 +626,7 @@ let cur = "s-home";
 function go(id) {
   cur = id;
   document.body.classList.toggle("home", id === "s-home");
+  if (id === "s-home") { const it = document.querySelector(".intro"); it.classList.remove("play", "done"); void it.offsetWidth; it.classList.add("play"); clearTimeout(go.t); go.t = setTimeout(() => it.classList.add("done"), 2300); }
   for (const s of document.querySelectorAll(".scr")) s.classList.toggle("on", s.id === id);
   const i = ORDER.indexOf(id);
   const tot = ORDER.length - 1; $("steps").innerHTML = i > 0 ? `<b>${i}</b> / ${tot}` : ""; $("prog").style.width = (i / tot * 100) + "%";

@@ -24,7 +24,6 @@ button{cursor:pointer}button:disabled{cursor:default}
 .prog i{display:block;height:2px;width:0;background:var(--ink);transition:width .3s}
 
 main{max-width:680px;margin:0 auto;padding:36px 20px 120px}
-body.home main{padding-bottom:56px}
 .eyebrow{font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);margin:0 0 10px}
 h1{font-size:clamp(30px,7vw,46px);line-height:1.15;letter-spacing:-.025em;font-weight:600;margin:0;text-wrap:balance}
 h2{font-size:clamp(22px,5vw,28px);line-height:1.3;letter-spacing:-.02em;font-weight:600;margin:0 0 6px;text-wrap:balance}
@@ -59,29 +58,38 @@ body.home .dock{display:none}
 .err{color:var(--danger);font-size:14px;font-weight:500;margin-top:12px}
 .rule{border:0;border-top:1px solid var(--line);margin:32px 0}
 
-/* 홈 */
-.hero{text-align:center;padding:28px 0 8px}
-.hero .brand{font-size:clamp(44px,12vw,68px);letter-spacing:-.04em;font-weight:700}
-.hero .tag{color:var(--mut);font-size:16px;margin:16px auto 0;max-width:30ch}
-.entry{display:grid;gap:12px;margin-top:36px}
-@media(min-width:560px){.entry{grid-template-columns:1fr 1fr}}
-.ent{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:4px;border-radius:16px;padding:22px 20px 20px;border:1px solid var(--line);background:var(--white);transition:border-color .15s,transform .2s}
-.ent:hover{border-color:var(--ink);transform:translateY(-1px)}
-.ent .ei{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--soft);margin-bottom:12px}
-.ent .ei svg{width:20px;height:20px}
-.ent.dark{background:var(--ink);color:#fff;border-color:var(--ink)}
-.ent.dark .ei{background:#ffffff1f}
-.ent.dark small{color:#ffffffa6}
-.ent b{font-size:17px;font-weight:600;letter-spacing:-.01em}
-.ent small{font-size:13px;color:var(--mut);line-height:1.5}
-.ent .go{margin-top:14px;font-size:12px;font-weight:600;letter-spacing:.06em}
-.how{list-style:none;padding:0;margin:0;display:grid;gap:0;border-top:1px solid var(--line)}
-.how li{display:grid;grid-template-columns:32px minmax(0,1fr);gap:12px;padding:14px 0;border-bottom:1px solid var(--line);font-size:14px}
-.how li span{font-size:12px;color:var(--faint);font-variant-numeric:tabular-nums;padding-top:2px}
-.how li b{display:block;font-weight:600}
-.how li small{color:var(--mut);font-size:13px}
-.prom{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:16px 0 0;padding:0;list-style:none}
-.prom li{font-size:12px;color:var(--mut);border:1px solid var(--line);background:var(--white);border-radius:999px;padding:4px 12px}
+/* 홈: 토키 로고가 그라데이션으로 번지듯 나타나고, 2초 뒤 버튼 두 개 */
+body.home .top{display:none}
+body.home main{padding:0 20px;max-width:none}
+.intro{min-height:100vh;min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:44px;padding:40px 0 18vh}
+.logo{font-size:clamp(92px,26vw,184px);font-weight:800;letter-spacing:-.06em;line-height:1;margin:0;padding:0 .06em;
+  background:linear-gradient(110deg,#161514 0%,#161514 40%,#9a9288 50%,#161514 60%,#161514 100%);background-size:300% 100%;background-position:100% 0;
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  -webkit-mask-image:linear-gradient(90deg,#000 0%,#000 40%,transparent 60%,transparent 100%);mask-image:linear-gradient(90deg,#000 0%,#000 40%,transparent 60%,transparent 100%);
+  -webkit-mask-size:300% 100%;mask-size:300% 100%;-webkit-mask-position:100% 0;mask-position:100% 0}
+.intro.play .logo{animation:reveal 1.6s cubic-bezier(.4,0,.2,1) .15s both,shine 3.2s ease-in-out 1.6s both}
+@keyframes reveal{from{-webkit-mask-position:100% 0;mask-position:100% 0;filter:blur(10px);transform:translateY(6px)}to{-webkit-mask-position:0 0;mask-position:0 0;filter:blur(0);transform:none}}
+@keyframes shine{from{background-position:100% 0}to{background-position:0 0}}
+.opts{display:flex;gap:12px;opacity:0;pointer-events:none}
+.intro.play .opts{animation:rise .7s ease 2s both}
+.intro.done .opts{pointer-events:auto}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none;pointer-events:auto}}
+.opt{position:relative}
+.pick{display:inline-flex;align-items:center;gap:8px;min-height:52px;padding:0 30px;border-radius:999px;border:1px solid var(--line);background:var(--white);font-size:16px;font-weight:600;letter-spacing:-.01em;transition:background .2s,color .2s,border-color .2s}
+.pick svg{width:18px;height:18px}
+.pick:hover,.pick:focus-visible{background:var(--ink);border-color:var(--ink);color:#fff}
+.tip{position:absolute;top:calc(100% + 12px);left:50%;width:min(300px,86vw);transform:translate(-50%,-4px);background:var(--white);border:1px solid var(--line);border-radius:16px;padding:16px 18px;box-shadow:0 12px 32px #1615141a;opacity:0;visibility:hidden;transition:opacity .2s,transform .2s,visibility .2s;z-index:5;text-align:left}
+.opt:first-child .tip{left:0;transform:translate(0,-4px)}
+.opt:last-child .tip{left:auto;right:0;transform:translate(0,-4px)}
+.opt:hover .tip,.opt:focus-within .tip{opacity:1;visibility:visible;transform:translate(0,0)}
+.tip b{display:block;font-size:14px;font-weight:600;margin-bottom:6px}
+.tip p{font-size:13px;color:var(--mut);line-height:1.6;margin:0 0 10px}
+.tip ol{margin:0 0 10px;padding:10px 0 0;border-top:1px solid var(--line);list-style:none;counter-reset:s;font-size:13px}
+.tip li{counter-increment:s;padding:2px 0}
+.tip li::before{content:counter(s);display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--soft);font-size:11px;font-weight:600;margin-right:8px}
+.tip small{font-size:11px;color:var(--faint)}
+@media(hover:none){.tip{display:none}}
+@media(prefers-reduced-motion:reduce){.intro.play .logo{animation:none;-webkit-mask-image:none;mask-image:none}.intro.play .opts{animation:none;opacity:1}.intro .opts{pointer-events:auto}}
 details{border:1px solid var(--line);background:var(--white);border-radius:12px;padding:14px 16px;margin:12px 0}
 summary{cursor:pointer;font-weight:600;font-size:14px}
 details ol{padding-left:1.2em;margin:10px 0 0;font-size:14px;color:var(--mut)}
