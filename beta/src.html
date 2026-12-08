@@ -693,7 +693,7 @@ function renderSpread() {
     const p = S.picks[i];
     if (!p) return `<div><div class="slot">${sl}</div><div class="empty">${i + 1}번째 카드</div></div>`;
     const c = CARDS[p.card];
-    return `<div><div class="slot">${sl}</div><div class="face${p.rev ? " rev" : ""}"><div class="no">${c[0]}</div><div class="sym">${sym(p.card)}</div><div class="nm">${c[1]}${p.rev ? " (역)" : ""}<small>${c[2]}</small></div></div></div>`;
+    return `<div><div class="slot">${sl}</div><div class="face${p.rev ? " rev" : ""}"><div class="no">${c[0]}</div><div class="sym img"><img src="tarot/${String(p.card).padStart(2, "0")}.jpg" alt="${c[1]} 카드 그림" loading="lazy"></div><div class="nm">${c[1]}${p.rev ? " (역)" : ""}<small>${c[2]}</small></div></div></div>`;
   }).join("");
   if (S.picks.length === 3) {
     $("t-read").hidden = false; $("t-read").innerHTML = S.picks.map((p, i) => { const c = CARDS[p.card]; return `<div class="read"><b>${slots()[i]} · ${c[1]}${p.rev ? " 역방향" : ""}</b>${p.rev ? c[4] : c[3]}</div>`; }).join("");

@@ -348,6 +348,15 @@ select,input[type=date]{min-height:52px}
 .sig .pos .ic,.act li::before{color:var(--ink)}
 .face{border-color:#f0c22b}
 .drop:hover,.drop.over,select:focus,input[type=date]:focus,.chip:hover span,.st:hover,.fo[aria-checked="true"]{border-color:#f0c22b}
+
+/* ---------- 타로 앞면: 1909 라이더-웨이트(퍼블릭 도메인, 위키미디어 공용) ---------- */
+.face{padding:6px 6px 8px}
+.face .sym.img{min-height:0;overflow:hidden;border-radius:8px;margin:4px 0}
+.face .sym.img img{width:100%;height:100%;object-fit:contain;display:block}
+.face.rev .sym.img{transform:rotate(180deg)}
+/* ---------- 홈의 타로 버튼만 자주색 ---------- */
+.opt:last-child .pick{color:#7b2d8b;border-color:#9b4bae}
+.opt:last-child .pick:hover,.opt:last-child .pick:focus-visible{background:#8e3aa3;border-color:#8e3aa3;color:#fff}
 </style>
 </head>
 <body class="home">
@@ -1384,7 +1393,7 @@ function renderSpread() {
     const p = S.picks[i];
     if (!p) return `<div><div class="slot">${sl}</div><div class="empty">${i + 1}번째 카드</div></div>`;
     const c = CARDS[p.card];
-    return `<div><div class="slot">${sl}</div><div class="face${p.rev ? " rev" : ""}"><div class="no">${c[0]}</div><div class="sym">${sym(p.card)}</div><div class="nm">${c[1]}${p.rev ? " (역)" : ""}<small>${c[2]}</small></div></div></div>`;
+    return `<div><div class="slot">${sl}</div><div class="face${p.rev ? " rev" : ""}"><div class="no">${c[0]}</div><div class="sym img"><img src="tarot/${String(p.card).padStart(2, "0")}.jpg" alt="${c[1]} 카드 그림" loading="lazy"></div><div class="nm">${c[1]}${p.rev ? " (역)" : ""}<small>${c[2]}</small></div></div></div>`;
   }).join("");
   if (S.picks.length === 3) {
     $("t-read").hidden = false; $("t-read").innerHTML = S.picks.map((p, i) => { const c = CARDS[p.card]; return `<div class="read"><b>${slots()[i]} · ${c[1]}${p.rev ? " 역방향" : ""}</b>${p.rev ? c[4] : c[3]}</div>`; }).join("");

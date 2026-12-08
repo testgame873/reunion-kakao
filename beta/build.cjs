@@ -16,3 +16,5 @@ console.log("ok",(html.length/1024).toFixed(0)+"KB");
 // 글꼴 파일을 beta/ 쪽에도 복사 (beta/index.html 이 상대경로로 읽음)
 fs.mkdirSync(p.join(__dirname,"fonts"),{recursive:true});
 for (const f of fs.readdirSync(p.join(root,"fonts"))) fs.copyFileSync(p.join(root,"fonts",f), p.join(__dirname,"fonts",f));
+fs.mkdirSync(p.join(__dirname,"tarot"),{recursive:true});
+for (const f of fs.readdirSync(p.join(root,"tarot"))) fs.copyFileSync(p.join(root,"tarot",f), p.join(__dirname,"tarot",f));
