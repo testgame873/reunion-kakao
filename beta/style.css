@@ -457,3 +457,12 @@ html[data-fs="scdream"],html[data-fs="paperlogy"],html[data-fs="nsneo"],html[dat
 .fonts.two{grid-template-columns:1fr 1fr}
 .fonts.two .fo b{font-size:1rem}
 .fonts.two .fo span{font-size:.75rem}
+
+/* ---------- 화면 비율: 로고 윗부분 잘림·오른쪽 넘침 방지, 전체 조금 작게 ---------- */
+html{font-size:18px}
+html[data-fs="kyobo"]{font-size:18.5px}
+html[data-fs="scdream"],html[data-fs="paperlogy"],html[data-fs="nsneo"],html[data-fs="nsround"]{font-size:16.5px}
+.logo{line-height:1.18;padding:.14em .06em .02em;font-size:clamp(84px,14vw,150px)}
+.intro.slide .side{max-width:min(620px,54vw)}
+.side-in{width:min(560px,50vw)}
+@media(max-width:760px){.side-in{width:min(440px,92vw)}.intro.slide .side{max-width:none}}

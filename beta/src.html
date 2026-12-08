@@ -124,7 +124,7 @@
 </div>
 <div id="p-file">
 <label class="drop" id="drop"><b>카톡 내보내기 파일</b>.txt 또는 .csv를 고르거나 여기로 끌어다 놓으세요
-<input type="file" id="f-file" accept=".txt,.csv,text/plain,text/csv"></label>
+<input type="file" id="f-file" accept=".txt,.csv,text/plain,text/csv,.rtf,text/rtf"></label>
 <div class="alt">파일이 없나요? <button class="btn sm" id="b-sample">샘플 대화로 체험</button><span>가상 인물의 대화예요</span></div>
 <details><summary>카톡 대화 내보내기 방법</summary>
 <ol>
@@ -397,7 +397,10 @@ $("b-sample").onclick = async () => {
 };
 function loadText(text, src) {
   const p = A.parse(text);
-  if (!p.messages.length || p.participants.length < 2) return showErr("카톡 대화 형식을 찾지 못했어요. 내보내기 파일이 맞는지 확인해 주세요.");
+  if (!p.messages.length || p.participants.length < 2) {
+    const first = text.replace(/^\uFEFF/, "").split(/\r?\n/).map((x) => x.trim()).find(Boolean) || "";
+    return showErr(`카톡 대화 형식을 찾지 못했어요. 카톡 '대화 내보내기'로 저장한 .txt 파일을 올려주세요. (파일 첫 줄: ${first.slice(0, 40)}${first.length > 40 ? "…" : ""})`);
+  }
   if (p.messages.length < MIN_MSGS) return showErr(`메시지가 ${p.messages.length}개예요. 최소 ${MIN_MSGS}개 이상 있어야 볼 수 있어요.`);
   setParsed(p.messages, p.participants.slice(0, 2).map((x) => x.name), src);
   if (src === "sample") { pickMe("지수"); }
@@ -643,7 +646,7 @@ function capToMsgs(rows) {
     prev = mins;
     const t = new Date(day.getFullYear(), day.getMonth(), day.getDate(), 0, mins);
     const text = String(r.text);
-    out.push({ t, who: r.side === "right" ? "나" : other, text, kind: /^(사진|이모티콘|동영상)$/.test(text) ? text : "text" });
+    out.push({ t, est: !/^\d{1,2}:\d{2}$/.test(r.time || ""), who: r.side === "right" ? "나" : other, text, kind: /^(사진|이모티콘|동영상)$/.test(text) ? text : "text" });
   }
   return out;
 }
@@ -673,7 +676,7 @@ function runAnalysis() {
   S.form = { len: $("i-len").value, date: br ? $("i-date").value : "", ended, last: br ? $("i-last").value : "", rel: radio("rel"), conf: radio("conf"), worry: radio("worry") };
   const res = A.analyze(S.msgs, { me: S.me, other, mode: m, whoEnded: ended || undefined, breakupDate: S.form.date || undefined });
   if (res.error) return showErr(res.error);
-  S.res = res; S.quick = A.quick(S.msgs, { me: S.me, other }); S.aiReport = null; $("rp-ai").innerHTML = ""; $("b-rai").disabled = false;
+  S.res = res; S.quick = A.quick(S.msgs, { me: S.me, other, noTime: S.msgs.filter((m) => m.est).length > S.msgs.length / 2 }); S.aiReport = null; $("rp-ai").innerHTML = ""; $("b-rai").disabled = false;
   renderResult(); go("s-res");
 }
 const BAND = { high: { i: 2 }, mid: { i: 1 }, low: { i: 0 } };
@@ -685,26 +688,32 @@ const QUICK = {
     crush: "한 마디 한 마디 괜히 신경 쓰이고, 답장 하나에 하루 기분이 달라지죠. 그 마음 정말 자연스러운 거예요.",
     dating: "요즘 대화가 마음에 걸렸다면, 그만큼 이 관계를 아끼고 있다는 뜻이에요.",
   },
-  temp: { warm: "따뜻해요", mid: "미지근해요", cool: "조금 서늘해요" },
+  temp: { warm: "따뜻해요", mid: "미지근해요", cool: "조금 서늘해요", mixed: "마음과 결정이 엇갈려요" },
   close: {
-    breakup: { warm: "아직 마음의 문이 완전히 닫혀 있진 않아 보여요. 서두르지 말고 지금처럼 편안한 대화를 이어가 보세요.", mid: "확실하게 말하긴 아직 일러요. 그래도 대화가 이어지고 있다는 것만으로도 의미가 있어요.", cool: "지금은 상대의 마음이 조금 멀어 보여요. 짧은 대화로 본 것이니 너무 단정하지 말고, 내 마음을 먼저 돌보는 것도 잊지 마세요." },
-    crush: { warm: "호감의 신호가 꽤 보여요. 조금 더 용기 내도 괜찮을 것 같아요.", mid: "아직은 판단하기 이른 단계예요. 대화를 조금 더 쌓다 보면 마음이 보일 거예요.", cool: "지금은 상대가 조금 조심스러워 보여요. 부담 주지 않는 가벼운 대화부터 천천히 가 봐요." },
-    dating: { warm: "서로를 향한 온기가 잘 느껴지는 대화예요. 지금의 다정함을 그대로 이어가면 돼요.", mid: "조금 무뎌진 부분이 있지만 오래 만나면 누구에게나 오는 시기예요. 작은 관심 표현 하나가 분위기를 바꿔 줘요.", cool: "요즘 대화가 조금 서늘하게 느껴질 수 있어요. 서로 탓하기보다 지금 마음을 솔직하게 나눠 보는 게 좋아요." },
+    breakup: { mixed: "서로 마음은 남아 있지만, 상대는 지금 다시 시작하는 걸 두려워하고 있어요. 지금 더 밀어붙이면 오히려 멀어질 수 있어요. 잠시 연락을 쉬면서 내 마음부터 추스르고, 상대가 스스로 다가올 여지를 남겨 두세요.", warm: "아직 마음의 문이 완전히 닫혀 있진 않아 보여요. 서두르지 말고 지금처럼 편안한 대화를 이어가 보세요.", mid: "확실하게 말하긴 아직 일러요. 그래도 대화가 이어지고 있다는 것만으로도 의미가 있어요.", cool: "지금은 상대의 마음이 조금 멀어 보여요. 짧은 대화로 본 것이니 너무 단정하지 말고, 내 마음을 먼저 돌보는 것도 잊지 마세요." },
+    crush: { mixed: "호감은 느껴지지만 상대가 스스로 선을 긋고 있어요. 지금은 마음을 확인받으려 하기보다 편한 사이로 지내며 시간을 주는 게 좋아요.", warm: "호감의 신호가 꽤 보여요. 조금 더 용기 내도 괜찮을 것 같아요.", mid: "아직은 판단하기 이른 단계예요. 대화를 조금 더 쌓다 보면 마음이 보일 거예요.", cool: "지금은 상대가 조금 조심스러워 보여요. 부담 주지 않는 가벼운 대화부터 천천히 가 봐요." },
+    dating: { mixed: "애정은 남아 있지만 상대가 지쳐서 거리를 두려는 신호가 보여요. 서운함을 쏟아내기보다 '요즘 어떤지' 먼저 물어봐 주세요.", warm: "서로를 향한 온기가 잘 느껴지는 대화예요. 지금의 다정함을 그대로 이어가면 돼요.", mid: "조금 무뎌진 부분이 있지만 오래 만나면 누구에게나 오는 시기예요. 작은 관심 표현 하나가 분위기를 바꿔 줘요.", cool: "요즘 대화가 조금 서늘하게 느껴질 수 있어요. 서로 탓하기보다 지금 마음을 솔직하게 나눠 보는 게 좋아요." },
   },
 };
 function renderQuick() {
   const q = S.quick, m = mode(), o = esc(q.other), O = q.O, obs = [];
+  const qt = (t) => `“${esc(t)}”`;
+  // 말의 내용이 먼저: 실제 문장을 인용
+  if (q.rejO && q.longO) obs.push(`${o}님은 ${qt(q.longQ)}라며 마음을 숨기지 못하면서도, ${qt(q.rejQ)}라고 선을 긋고 있어요. 마음이 없어서가 아니라 다시 아파질까 봐 버티는 중일 수 있어요.`);
+  else if (q.rejO) obs.push(`${o}님이 ${qt(q.rejQ)}라고 분명하게 선을 그었어요. 듣기 아픈 말이지만, 지금 상대의 마음을 그대로 보여주는 말이에요.`);
+  else if (q.longO) obs.push(`${o}님이 ${qt(q.longQ)}라고 마음을 표현했어요. 그리운 마음이 남아 있다는 신호예요.`);
+  if (q.pleadM >= 2) obs.push(`지금은 내가 ${q.pleadQ.map(qt).join(", ")}처럼 간절한 말을 많이 하고 있어요. 그만큼 힘든 마음이 느껴져요. 다만 간절함이 커질수록 상대는 부담을 느껴 한 발 물러설 수 있어요.`);
   if (O.replyMin != null) {
     const t = A.fmtMin(O.replyMin);
     if (O.replyMin <= 10) obs.push(`${o}님 답장이 보통 ${t} 안에 와요. 대화를 이어가고 싶은 마음이 느껴져요.`);
     else if (O.replyMin >= 120) obs.push(`${o}님 답장이 조금 느린 편이에요(보통 ${t}). 바쁘거나 여유가 없을 수도 있으니 답장 속도만으로 너무 서운해하지 않아도 돼요.`);
     else obs.push(`${o}님 답장은 보통 ${t} 정도 걸려요. 무리 없이 이어지는 속도예요.`);
   }
-  if (O.share != null) {
+  if (O.share != null && !q.rejO && q.pleadM < 2) {
     if (O.share >= 45) obs.push(`최근 대화에서 ${o}님도 나만큼 말하고 있어요(${O.share}%). 한쪽만 애쓰는 대화는 아니에요.`);
     else if (O.share <= 30) obs.push(`지금은 내가 조금 더 많이 말하고 있어요(${o}님 ${O.share}%). 조급해하지 말고 ${o}님 속도에 맞춰 봐도 괜찮아요.`);
   }
-  obs.push(q.qO > 0 ? `${o}님이 나에게 질문을 ${q.qO}번 했어요. 나를 궁금해한다는 건 좋은 신호예요.` : `${o}님이 아직 먼저 질문하진 않았어요. 가벼운 질문으로 대화를 열어 주면 이어가기 쉬워요.`);
+  if (!q.rejO) obs.push(q.qO > 0 ? `${o}님이 나에게 질문을 ${q.qO}번 했어요. 나를 궁금해한다는 건 좋은 신호예요.` : `${o}님이 아직 먼저 질문하진 않았어요. 가벼운 질문으로 대화를 열어 주면 이어가기 쉬워요.`);
   if (q.warmO > 0) obs.push("웃음이나 이모티콘이 섞여 있어서 분위기는 편안해 보여요.");
   if (q.init.other > 0) obs.push(`${o}님이 먼저 말을 건 순간도 있었어요.`);
   $("r-quick").innerHTML = `<p class="eyebrow">무료 · 최근 대화 ${q.n}개로 본 지금</p>
@@ -712,7 +721,7 @@ function renderQuick() {
 <p class="qk-open">${QUICK.open[m]}</p>
 <ul class="qk">${obs.slice(0, 4).map((x) => `<li>${x}</li>`).join("")}</ul>
 <p class="qk-close">${QUICK.close[m][q.temp]}</p>
-<p class="mut" style="margin:10px 0 0">최근 대화 몇 개로 본 가벼운 해석이에요.</p>`;
+<p class="mut" style="margin:10px 0 0">최근 대화 몇 개로 본 가벼운 해석이에요.${O.replyMin == null && q.noTime ? " 캡처에 시간이 없어서 답장 속도는 보지 않았어요." : ""}</p>`;
 }
 function renderResult() {
   renderQuick();

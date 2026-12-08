@@ -20,7 +20,19 @@
   };
   const SYS = /^(사진|동영상|이모티콘|파일|음성메시지|삭제된 메시지입니다\.?|사진 \d+장)$/;
 
+  function rtfToText(r) {
+    r = r.replace(/\\\r?\n/g, "\\par ").replace(/\r?\n/g, "");
+    r = r.replace(/\{\\\*[^{}]*(?:\{[^{}]*\}[^{}]*)*\}/g, "").replace(/\{\\(?:fonttbl|colortbl|stylesheet|info)[^{}]*(?:\{[^{}]*\}[^{}]*)*\}/g, "");
+    r = r.replace(/\\uc\d+ ?/g, "");
+    r = r.replace(/\\u(-?\d+) ?/g, (m, n) => String.fromCharCode(+n < 0 ? +n + 65536 : +n));
+    r = r.replace(/\\(?:par|line)d? ?/g, "\n").replace(/\\tab ?/g, "\t");
+    r = r.replace(/\\'[0-9a-fA-F]{2}/g, "").replace(/\\([\\{}])/g, "\u0001$1");
+    r = r.replace(/\\[a-zA-Z]+-?\d* ?/g, "").replace(/[{}]/g, "").replace(/\u0001/g, "");
+    return r;
+  }
+
   function parse(text) {
+    if (/^\s*\{\\rtf/.test(text)) text = rtfToText(text);
     const lines = String(text).replace(/\r/g, "").split("\n");
     const out = [];
     let day = null, format = "unknown";
@@ -30,6 +42,7 @@
       let m;
       if ((m = line.match(RE.pcDay))) { day = [+m[1], +m[2] - 1, +m[3]]; format = "pc"; continue; }
       if ((m = line.match(RE.dayHead))) { day = [+m[1], +m[2] - 1, +m[3]]; continue; }
+      if (!day && RE.pcMsg.test(line)) { const d = new Date(); day = [d.getFullYear(), d.getMonth(), d.getDate()]; }
       if (day && (m = line.match(RE.pcMsg))) {
         out.push(mk(new Date(day[0], day[1], day[2], toH(m[2], m[3]), +m[4]), m[1], m[5]));
         continue;
@@ -319,6 +332,7 @@
     const names = [...new Set(all.map((m) => m.who))];
     const me = opts.me || names[1], other = opts.other || names.find((n) => n !== me);
     const O = stats(recent, all, other), M = stats(recent, all, me);
+    if (opts.noTime) { O.replyMin = null; M.replyMin = null; }
     const count = (who, re) => recent.filter((m) => m.who === who).reduce((s, m) => s + Math.min(1, cnt(m.text, re)), 0);
     const init = { me: 0, other: 0 };
     const before = all[all.length - recent.length - 1];
@@ -331,15 +345,30 @@
       qO: count(other, WORDS.question), warmO: count(other, WORDS.laugh) + count(other, WORDS.emoji) + recent.filter((m) => m.who === other && m.kind === "이모티콘").length,
       affO: count(other, WORDS.affection),
     };
+    // 말의 내용: 상대의 거절·그리움, 나의 매달림 (실제 문장을 인용하려고 첫 문장도 저장)
+    const CUE = {
+      rej: /헤어졌|이러지\s?말|그만\s?하|그만하자|연락\s?(하지|하지마|말아|안\s?했으면)|안\s?들어|끝났|끝내|정리\s?하|부담|싫어|차단|만나지\s?말|다시는|잊어|돌아갈\s?수\s?없|안\s?돼|못\s?해/,
+      long: /보고\s?싶|그립|그리워|생각\s?(나|났|이\s?나)|미치겠|사랑해|좋아해|후회|꿈에|그때\s?좋았/,
+      plead: /제발|부탁|돌아와|다시\s?만나|보러\s?와|만나\s?줘|힘들어|한\s?번만|기회/,
+    };
+    const hit = (who, re) => recent.filter((m) => m.who === who && m.kind === "text" && re.test(m.text));
+    let rej = hit(other, CUE.rej);
+    const lng = hit(other, CUE.long), pld = hit(me, CUE.plead);
+    // 선을 그은 뒤에 상대가 3번 이상 더 말을 걸었으면 지난 일로 봄 (헤어진 뒤 다시 연락한 경우)
+    if (rej.length) { const li = recent.lastIndexOf(rej[rej.length - 1]); if (recent.slice(li + 1).filter((m) => m.who === other).length >= 3) rej = []; }
+    const quote = (arr) => (arr[0] ? arr[0].text.replace(/\s+/g, " ").slice(0, 24) : "");
+    Object.assign(q, { noTime: !!opts.noTime, rejO: rej.length, longO: lng.length, pleadM: pld.length, rejQ: quote(rej), longQ: quote(lng), pleadQ: pld.slice(0, 2).map((m) => m.text.replace(/\s+/g, " ").slice(0, 14)) });
     let p = 0;
     if (O.replyMin != null) p += O.replyMin <= 10 ? 1 : O.replyMin >= 120 ? -1 : 0;
-    if (O.share != null) p += O.share >= 45 ? 1 : O.share <= 30 ? -1 : 0;
+    if (O.share != null && !rej.length) p += O.share >= 45 ? 1 : O.share <= 30 ? -1 : 0;
+    p -= Math.min(4, rej.length * 2);
+    if (pld.length >= 2 && rej.length) p -= 1;
     if (q.qO > 0) p++;
     if (q.warmO > 0) p++;
     if (q.affO > 0) p++;
     if (init.other > 0) p++;
     q.points = p;
-    q.temp = p >= 3 ? "warm" : p >= 1 ? "mid" : "cool";
+    q.temp = rej.length && lng.length ? "mixed" : p >= 3 ? "warm" : p >= 1 ? "mid" : "cool";
     return q;
   }
 
