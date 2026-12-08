@@ -67,30 +67,36 @@ body.home .dock{display:none}
 .err{color:var(--danger);font-size:14px;font-weight:500;margin-top:12px}
 .rule{border:0;border-top:1px solid var(--line);margin:32px 0}
 
-/* 홈: 토키 로고가 그라데이션으로 번지듯 나타나고, 2초 뒤 버튼 두 개 */
+/* 홈: 토키가 그라데이션으로 나타나고 → 1초 뒤 왼쪽으로 밀리며 오른쪽에 상태 선택 → 고르면 카톡/타로 */
 body.home .top{display:none}
 body.home main{padding:0 20px;max-width:none}
-.intro{min-height:100vh;min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:44px;padding:40px 0 18vh}
-.logo{font-size:clamp(92px,26vw,184px);font-weight:800;letter-spacing:-.06em;line-height:1;margin:0;padding:0 .06em;
+.intro{min-height:100vh;min-height:100svh;display:flex;align-items:center;justify-content:center;padding:40px 0}
+.logo{flex:none;font-size:clamp(92px,22vw,176px);font-weight:800;letter-spacing:-.06em;line-height:1;margin:0;padding:0 .06em;
   background:linear-gradient(110deg,#161514 0%,#161514 40%,#9a9288 50%,#161514 60%,#161514 100%);background-size:300% 100%;background-position:100% 0;
   -webkit-background-clip:text;background-clip:text;color:transparent;
   -webkit-mask-image:linear-gradient(90deg,#000 0%,#000 40%,transparent 60%,transparent 100%);mask-image:linear-gradient(90deg,#000 0%,#000 40%,transparent 60%,transparent 100%);
   -webkit-mask-size:300% 100%;mask-size:300% 100%;-webkit-mask-position:100% 0;mask-position:100% 0}
-.intro.play .logo{animation:reveal 1.6s cubic-bezier(.4,0,.2,1) .15s both,shine 3.2s ease-in-out 1.6s both}
+.intro.play .logo{animation:reveal 1.6s cubic-bezier(.4,0,.2,1) .15s both,shine 1s ease-in-out 1.75s both}
 @keyframes reveal{from{-webkit-mask-position:100% 0;mask-position:100% 0;filter:blur(10px);transform:translateY(6px)}to{-webkit-mask-position:0 0;mask-position:0 0;filter:blur(0);transform:none}}
 @keyframes shine{from{background-position:100% 0}to{background-position:0 0}}
-.opts{display:flex;gap:12px;opacity:0;pointer-events:none}
-.intro.play .opts{animation:rise .7s ease 2s both}
-.intro.done .opts{pointer-events:auto}
-@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none;pointer-events:auto}}
+/* 오른쪽 패널: 폭이 0에서 늘어나며 로고를 왼쪽으로 민다 */
+.side{max-width:0;opacity:0;margin-left:0;transition:max-width .9s cubic-bezier(.65,0,.35,1),margin-left .9s cubic-bezier(.65,0,.35,1),opacity .5s ease .45s}
+.side-in{width:380px;padding:4px 0 4px 40px;border-left:1px solid var(--line)}
+.intro.slide .side{max-width:420px;opacity:1;margin-left:24px;overflow:visible}
+.side:not(.open){overflow:hidden}
+.q{font-size:20px;font-weight:600;letter-spacing:-.02em;margin:0 0 16px}
+.states{display:flex;flex-wrap:wrap;gap:8px}
+.st{min-height:44px;padding:0 20px;border-radius:999px;border:1px solid var(--line);background:var(--white);font-size:15px;font-weight:500;transition:background .2s,color .2s,border-color .2s}
+.st:hover{border-color:var(--ink)}
+.st[aria-checked=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.opts{display:flex;gap:10px;margin-top:22px;padding-top:22px;border-top:1px solid var(--line);animation:rise .45s ease both}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 .opt{position:relative}
-.pick{display:inline-flex;align-items:center;gap:8px;min-height:52px;padding:0 30px;border-radius:999px;border:1px solid var(--line);background:var(--white);font-size:16px;font-weight:600;letter-spacing:-.01em;transition:background .2s,color .2s,border-color .2s}
+.pick{display:inline-flex;align-items:center;gap:8px;min-height:50px;padding:0 26px;border-radius:999px;border:1px solid var(--ink);background:var(--white);font-size:16px;font-weight:600;letter-spacing:-.01em;transition:background .2s,color .2s}
 .pick svg{width:18px;height:18px}
-.pick:hover,.pick:focus-visible{background:var(--ink);border-color:var(--ink);color:#fff}
-.tip{position:absolute;top:calc(100% + 12px);left:50%;width:min(300px,86vw);transform:translate(-50%,-4px);background:var(--white);border:1px solid var(--line);border-radius:16px;padding:16px 18px;box-shadow:0 12px 32px #1615141a;opacity:0;visibility:hidden;transition:opacity .2s,transform .2s,visibility .2s;z-index:5;text-align:left}
-.opt:first-child .tip{left:0;transform:translate(0,-4px)}
-.opt:last-child .tip{left:auto;right:0;transform:translate(0,-4px)}
-.opt:hover .tip,.opt:focus-within .tip{opacity:1;visibility:visible;transform:translate(0,0)}
+.pick:hover,.pick:focus-visible{background:var(--ink);color:#fff}
+.tip{position:absolute;top:calc(100% + 12px);left:0;width:min(300px,86vw);transform:translateY(-4px);background:var(--white);border:1px solid var(--line);border-radius:16px;padding:16px 18px;box-shadow:0 12px 32px #1615141a;opacity:0;visibility:hidden;transition:opacity .2s,transform .2s,visibility .2s;z-index:5;text-align:left}
+.opt:hover .tip,.opt:focus-within .tip{opacity:1;visibility:visible;transform:none}
 .tip b{display:block;font-size:14px;font-weight:600;margin-bottom:6px}
 .tip p{font-size:13px;color:var(--mut);line-height:1.6;margin:0 0 10px}
 .tip ol{margin:0 0 10px;padding:10px 0 0;border-top:1px solid var(--line);list-style:none;counter-reset:s;font-size:13px}
@@ -98,7 +104,18 @@ body.home main{padding:0 20px;max-width:none}
 .tip li::before{content:counter(s);display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--soft);font-size:11px;font-weight:600;margin-right:8px}
 .tip small{font-size:11px;color:var(--faint)}
 @media(hover:none){.tip{display:none}}
-@media(prefers-reduced-motion:reduce){.intro.play .logo{animation:none;-webkit-mask-image:none;mask-image:none}.intro.play .opts{animation:none;opacity:1}.intro .opts{pointer-events:auto}}
+/* 좁은 화면: 로고가 위로 올라가고 아래로 패널이 열린다 */
+@media(max-width:760px){
+  .intro{flex-direction:column}
+  .logo{transition:font-size .9s cubic-bezier(.65,0,.35,1)}
+  .intro.slide .logo{font-size:clamp(64px,20vw,96px)}
+  .side{max-width:none;max-height:0;transition:max-height .9s cubic-bezier(.65,0,.35,1),margin .9s cubic-bezier(.65,0,.35,1),opacity .5s ease .45s}
+  .intro.slide .side{max-width:none;max-height:520px;margin:28px 0 0}
+  .side-in{width:min(360px,88vw);padding:24px 0 0;border-left:0;border-top:1px solid var(--line);text-align:center}
+  .states,.opts{justify-content:center}
+  .opt:last-child .tip{left:auto;right:0}
+}
+@media(prefers-reduced-motion:reduce){.intro.play .logo{animation:none;-webkit-mask-image:none;mask-image:none}.side,.logo,.opts{transition:none!important;animation:none!important}}
 details{border:1px solid var(--line);background:var(--white);border-radius:12px;padding:14px 16px;margin:12px 0}
 summary{cursor:pointer;font-weight:600;font-size:14px}
 details ol{padding-left:1.2em;margin:10px 0 0;font-size:14px;color:var(--mut)}
@@ -218,14 +235,22 @@ ul.plain{margin:0;padding-left:1.1em;font-size:14px}ul.plain li{margin:4px 0}
 <main>
 <!-- 1. 시작 -->
 <section class="scr on" id="s-home">
-<div class="intro">
+<div class="intro" id="intro">
 <h1 class="logo" id="logo">토키</h1>
-<div class="opts" id="opts">
+<div class="side" id="side">
+<div class="side-in">
+<p class="q">지금 나의 상태는?</p>
+<div class="states" role="radiogroup" aria-label="지금 나의 상태">
+<button class="st" role="radio" aria-checked="false" data-s="crush">짝사랑</button>
+<button class="st" role="radio" aria-checked="false" data-s="dating">연애중</button>
+<button class="st" role="radio" aria-checked="false" data-s="breakup">이별/재회</button>
+</div>
+<div class="opts" id="opts" hidden>
 <div class="opt">
 <button class="pick" id="e-kakao" aria-describedby="tip-k"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4C7 4 3 7.2 3 11.1c0 2.5 1.6 4.7 4.1 6L6.3 20.5l3.8-2.5c.6.1 1.2.2 1.9.2 5 0 9-3.2 9-7.1S17 4 12 4z" fill="currentColor"/></svg>카톡</button>
 <div class="tip" id="tip-k" role="tooltip">
-<b>카톡으로 재회 가능성 보기</b>
-<p>그 사람과의 대화에서 답장 속도, 먼저 말 건 비율, 말투 온도가 어떻게 변했는지 계산해 가능성을 세 구간으로 보여드려요.</p>
+<b id="tip-kt">카톡으로 재회 가능성 보기</b>
+<p id="tip-kp"></p>
 <ol><li>카톡 대화방 ≡ → 대화 내보내기</li><li>파일이나 캡처 올리기</li><li>결과와 신호 확인</li></ol>
 <small>무료 · 약 1분 · 원문은 저장하지 않아요</small>
 </div>
@@ -234,9 +259,11 @@ ul.plain{margin:0;padding-left:1.1em;font-size:14px}ul.plain li{margin:4px 0}
 <button class="pick" id="e-tarot" aria-describedby="tip-t"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="3" width="12" height="18" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 8l1.3 2.8 3 .3-2.3 2 .7 3-2.7-1.6-2.7 1.6.7-3-2.3-2 3-.3z" fill="currentColor"/></svg>타로</button>
 <div class="tip" id="tip-t" role="tooltip">
 <b>그 사람 속마음 타로</b>
-<p>그 사람을 떠올리며 직접 뽑은 카드 세 장으로 지금 마음, 나를 보는 눈, 다가가는 법을 읽어드려요.</p>
+<p id="tip-tp"></p>
 <ol><li>카드 섞기</li><li>마음 가는 카드 세 장 고르기</li><li>풀이 보기</li></ol>
 <small>무료 · 하루 1회</small>
+</div>
+</div>
 </div>
 </div>
 </div>
@@ -626,7 +653,7 @@ let cur = "s-home";
 function go(id) {
   cur = id;
   document.body.classList.toggle("home", id === "s-home");
-  if (id === "s-home") { const it = document.querySelector(".intro"); it.classList.remove("play", "done"); void it.offsetWidth; it.classList.add("play"); clearTimeout(go.t); go.t = setTimeout(() => it.classList.add("done"), 2300); }
+  if (id === "s-home") playIntro();
   for (const s of document.querySelectorAll(".scr")) s.classList.toggle("on", s.id === id);
   const i = ORDER.indexOf(id);
   const tot = ORDER.length - 1; $("steps").innerHTML = i > 0 ? `<b>${i}</b> / ${tot}` : ""; $("prog").style.width = (i / tot * 100) + "%";
@@ -641,6 +668,24 @@ function go(id) {
   if (id === "s-res") drawTemp();
 }
 $("b-logo").onclick = () => go("s-home");
+// 첫 화면: 로고 등장(약 1.75초) → 1초 뒤 옆으로 밀리며 상태 선택 → 고르면 카톡/타로
+const STATUS = {
+  crush: { label: "짝사랑", kt: "카톡으로 그 사람 마음 보기", kp: "그 사람과의 대화에서 답장 속도, 먼저 말 건 비율, 말투 온도를 계산해 나에게 마음이 있는지 신호를 보여드려요.", tp: "그 사람을 떠올리며 직접 뽑은 카드 세 장으로 지금 그 사람 마음과 다가가는 법을 읽어드려요." },
+  dating: { label: "연애중", kt: "카톡으로 우리 사이 온도 보기", kp: "연애 초반과 요즘의 답장 속도, 선톡, 말투 온도를 비교해 우리 관계가 어떻게 변하고 있는지 보여드려요.", tp: "직접 뽑은 카드 세 장으로 지금 그 사람 마음과 우리 관계에 필요한 것을 읽어드려요." },
+  breakup: { label: "이별/재회", kt: "카톡으로 재회 가능성 보기", kp: "그 사람과의 대화에서 답장 속도, 먼저 말 건 비율, 말투 온도가 어떻게 변했는지 계산해 재회 가능성을 세 구간으로 보여드려요.", tp: "헤어진 그 사람을 떠올리며 직접 뽑은 카드 세 장으로 지금 마음, 나를 보는 눈, 다가가는 법을 읽어드려요." },
+};
+function playIntro() {
+  const it = $("intro"); clearTimeout(playIntro.t);
+  it.classList.remove("play", "slide"); $("side").classList.remove("open"); void it.offsetWidth; it.classList.add("play");
+  const quick = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  playIntro.t = setTimeout(() => { it.classList.add("slide"); setTimeout(() => $("side").classList.add("open"), 900); }, quick ? 0 : 2750);
+}
+for (const b of document.querySelectorAll(".st")) b.onclick = () => {
+  for (const o of document.querySelectorAll(".st")) o.setAttribute("aria-checked", o === b);
+  S.status = b.dataset.s; const t = STATUS[S.status];
+  $("tip-kt").textContent = t.kt; $("tip-kp").textContent = t.kp; $("tip-tp").textContent = t.tp;
+  $("opts").hidden = false; $("side").classList.add("open");
+};
 $("e-kakao").onclick = () => { ORDER = FLOWS.kakao; go("s-up"); };
 $("e-tarot").onclick = () => { ORDER = FLOWS.tarot; go("s-tar"); };
 function updateNext() {
@@ -863,8 +908,8 @@ $("b-tai").onclick = async () => {
   const cards = S.picks.map((p, i) => `${SLOTS[i]}: ${CARDS[p.card][1]}${p.rev ? "(역방향)" : ""} - ${p.rev ? CARDS[p.card][4] : CARDS[p.card][3]}`).join("\n");
   const rules = "첫 문장은 지금 상대 마음을 한 줄로. 마지막 문장은 사용자가 이번 주에 할 수 있는 작은 행동 하나. 미래를 단정하거나 재회를 보장하지 말고, 상대를 조종하는 방법은 제안하지 마세요. 마크다운 기호 없이 문장만.";
   const prompt = S.res
-    ? `당신은 다정하지만 솔직한 연애 타로 리더예요. 사용자가 헤어진 상대를 떠올리며 직접 뽑은 카드 3장과, 두 사람의 카톡 기록에서 계산한 신호가 있어요. 카드의 상징을 카톡 신호와 연결해서 해요체로 7~9문장으로 풀어주세요. ${rules}\n\n[카드]\n${cards}\n\n[카톡 신호]\n${S.res.signals.slice(0, 5).map((s) => `${s.title} (${s.detail})`).join("\n")}\n재회 가능성 구간: ${S.res.band.label}`
-    : `당신은 다정하지만 솔직한 연애 타로 리더예요. 사용자가 헤어진 상대를 떠올리며 직접 뽑은 카드 3장을 세 자리(그 사람 지금 마음, 나를 보는 눈, 다가가는 법)의 흐름으로 이어서 해요체로 6~8문장으로 풀어주세요. ${rules}\n\n[카드]\n${cards}`;
+    ? `당신은 다정하지만 솔직한 연애 타로 리더예요. 사용자의 지금 상태는 「${STATUS[S.status||"breakup"].label}」이에요. 사용자가 그 사람을 떠올리며 직접 뽑은 카드 3장과, 두 사람의 카톡 기록에서 계산한 신호가 있어요. 카드의 상징을 카톡 신호와 연결해서 해요체로 7~9문장으로 풀어주세요. ${rules}\n\n[카드]\n${cards}\n\n[카톡 신호]\n${S.res.signals.slice(0, 5).map((s) => `${s.title} (${s.detail})`).join("\n")}\n재회 가능성 구간: ${S.res.band.label}`
+    : `당신은 다정하지만 솔직한 연애 타로 리더예요. 사용자의 지금 상태는 「${STATUS[S.status||"breakup"].label}」이에요. 사용자가 그 사람을 떠올리며 직접 뽑은 카드 3장을 세 자리(그 사람 지금 마음, 나를 보는 눈, 다가가는 법)의 흐름으로 이어서 해요체로 6~8문장으로 풀어주세요. ${rules}\n\n[카드]\n${cards}`;
   try {
     await sample(prompt,
       { onText: ({ text }) => { out.textContent = text; }, cache: false });
@@ -891,7 +936,7 @@ $("b-rai").onclick = async () => {
   const out = $("rp-ai"); out.innerHTML = `<div class="ai">대화를 읽고 정리하는 중이에요. 30초~1분 걸릴 수 있어요...</div>`;
   $("b-rai").disabled = true;
   const pl = A.aiPayload(S.msgs, S.res);
-  const form = `교제 기간: ${S.form.len || "미입력"} / 이별을 말한 사람: ${S.form.ended === "me" ? "사용자" : S.form.ended === "other" ? "상대" : "미입력"} / 마지막 연락: ${S.form.last || "미입력"}`;
+  const form = `지금 상태: ${STATUS[S.status||"breakup"].label} / 교제 기간: ${S.form.len || "미입력"} / 이별을 말한 사람: ${S.form.ended === "me" ? "사용자" : S.form.ended === "other" ? "상대" : "미입력"} / 마지막 연락: ${S.form.last || "미입력"}`;
   try {
     const j = await sample.json(`당신은 재회 상담 분석가예요. 아래는 헤어진 연인과의 카카오톡 기록에서 계산한 지표, 규칙 기반 신호, 그리고 이름을 「나」 「상대」로 바꾼 최근 대화 발췌예요. 사용자(「나」)를 위해 솔직하고 따뜻하게 분석하세요.
 원칙: 재회를 보장하거나 확률 숫자를 말하지 않기. 상대를 조종·속이기·질투 유발·대리 연락 같은 방법은 제안하지 않기. 상대가 확실히 마음을 닫은 신호가 강하면 그 사실도 부드럽게 말하고 사용자의 회복을 함께 권하기. 모든 문장은 해요체.
