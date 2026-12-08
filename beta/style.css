@@ -8,7 +8,7 @@
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
 html{-webkit-text-size-adjust:100%}
-body{background:var(--paper);color:var(--ink);font:0.9375rem/1.65 var(--font),"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Segoe UI","Noto Sans KR",sans-serif;-webkit-font-smoothing:antialiased;font-feature-settings:"ss01";overflow-x:clip;word-break:keep-all}
+body{background:var(--paper);color:var(--ink);font:0.9375rem/1.65 var(--fs),"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Segoe UI","Noto Sans KR",sans-serif;-webkit-font-smoothing:antialiased;font-feature-settings:"ss01";overflow-x:clip;word-break:keep-all}
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer}button:disabled{cursor:default}
 :focus-visible{outline:2px solid var(--ink);outline-offset:2px}
@@ -283,12 +283,12 @@ body::after{right:-25vw;bottom:-35vh;width:90vw;height:70vh;border-radius:60% 40
 /* ---------- 글꼴 (설정에서 선택) ---------- */
 @font-face{font-family:"HSYuji";src:url("fonts/yuji.woff") format("woff");font-display:swap}
 @font-face{font-family:"KyoboHand";src:url("fonts/kyobo.woff") format("woff");font-display:swap}
-:root{--font:"HSYuji"}
-html[data-font="kyobo"]{--font:"KyoboHand"}
+:root{--font:"HSYuji";--fs:"SCDream"}
+html[data-fm="kyobo"]{--font:"KyoboHand"}
 /* 화면 배율: 손글씨 글꼴이 작게 보여서 기본보다 크게 (글자 크기는 모두 rem) */
 html{font-size:19px}
-html[data-font="kyobo"]{font-size:19.5px}
-@media(max-width:760px){html{font-size:17.5px}html[data-font="kyobo"]{font-size:18px}}
+html[data-fs="kyobo"]{font-size:19.5px}
+@media(max-width:760px){html{font-size:17.5px}html[data-fs="kyobo"]{font-size:18px}}
 /* ---------- 설정 버튼 ---------- */
 .gear{position:fixed;top:10px;right:12px;z-index:40;width:40px;height:40px;border-radius:999px;border:1px solid var(--line);background:color-mix(in srgb,var(--white,#fff) 85%,transparent);backdrop-filter:blur(6px);display:grid;place-items:center;cursor:pointer;color:var(--mut);transition:color .2s,transform .3s}
 .gear:hover,.gear[aria-expanded="true"]{color:var(--rose-d);transform:rotate(30deg)}
@@ -431,5 +431,29 @@ html[data-view="x"] body.home main{padding-top:0}
 @font-face{font-family:"SCDream";src:url("fonts/scdream-6Bold.woff") format("woff");font-weight:600 700;font-display:swap}
 @font-face{font-family:"SCDream";src:url("fonts/scdream-7ExtraBold.woff") format("woff");font-weight:800;font-display:swap}
 @font-face{font-family:"SCDream";src:url("fonts/scdream-8Heavy.woff") format("woff");font-weight:900;font-display:swap}
-.xhome,.xhome button{font-family:"SCDream","Pretendard Variable",Pretendard,sans-serif}
+.xhome,.xhome button{font-family:var(--fs),"Pretendard Variable",Pretendard,sans-serif}
 .xhome .xlogo,.xhome .xbig{font-family:var(--font),"Pretendard Variable",sans-serif}
+
+/* ---------- 메인(로고·큰 제목) / 서브(본문) 글꼴 ---------- */
+@font-face{font-family:"Paperlogy";src:url("fonts/paperlogy-r.woff2") format("woff2");font-weight:400 600;font-display:swap}
+@font-face{font-family:"Paperlogy";src:url("fonts/paperlogy-eb.woff2") format("woff2");font-weight:700 900;font-display:swap}
+@font-face{font-family:"NSNeo";src:url("fonts/nsneo-r.woff2") format("woff2");font-weight:400 600;font-display:swap}
+@font-face{font-family:"NSNeo";src:url("fonts/nsneo-eb.woff2") format("woff2");font-weight:700 900;font-display:swap}
+@font-face{font-family:"NSRound";src:url("fonts/nsround-r.woff2") format("woff2");font-weight:400 600;font-display:swap}
+@font-face{font-family:"NSRound";src:url("fonts/nsround-eb.woff2") format("woff2");font-weight:700 900;font-display:swap}
+html[data-fs="yuji"]{--fs:"HSYuji"}
+html[data-fs="kyobo"]{--fs:"KyoboHand"}
+html[data-fs="scdream"]{--fs:"SCDream"}
+html[data-fs="paperlogy"]{--fs:"Paperlogy"}
+html[data-fs="nsneo"]{--fs:"NSNeo"}
+html[data-fs="nsround"]{--fs:"NSRound"}
+/* 고딕은 손글씨보다 커 보여서 기본 크기를 조금 낮춤 */
+html[data-fs="scdream"],html[data-fs="paperlogy"],html[data-fs="nsneo"],html[data-fs="nsround"]{font-size:17.5px}
+@media(max-width:760px){html[data-fs="scdream"],html[data-fs="paperlogy"],html[data-fs="nsneo"],html[data-fs="nsround"]{font-size:16.5px}}
+.logo,.mark,.xlogo,.xbig,h1,h2,.band-t,.q,.xq,.xtag,.quick h2,.code{font-family:var(--font),var(--fs),"Pretendard Variable",sans-serif}
+.setp{width:min(340px,calc(100vw - 24px));max-height:calc(100vh - 80px);overflow:auto}
+.setp-h small{font-weight:500;letter-spacing:0;margin-left:4px;color:var(--faint)}
+.setp-h:not(:first-child){margin-top:16px}
+.fonts.two{grid-template-columns:1fr 1fr}
+.fonts.two .fo b{font-size:1rem}
+.fonts.two .fo span{font-size:.75rem}

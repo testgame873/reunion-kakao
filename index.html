@@ -17,7 +17,7 @@
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
 html{-webkit-text-size-adjust:100%}
-body{background:var(--paper);color:var(--ink);font:0.9375rem/1.65 var(--font),"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Segoe UI","Noto Sans KR",sans-serif;-webkit-font-smoothing:antialiased;font-feature-settings:"ss01";overflow-x:clip;word-break:keep-all}
+body{background:var(--paper);color:var(--ink);font:0.9375rem/1.65 var(--fs),"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Segoe UI","Noto Sans KR",sans-serif;-webkit-font-smoothing:antialiased;font-feature-settings:"ss01";overflow-x:clip;word-break:keep-all}
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer}button:disabled{cursor:default}
 :focus-visible{outline:2px solid var(--ink);outline-offset:2px}
@@ -292,12 +292,12 @@ body::after{right:-25vw;bottom:-35vh;width:90vw;height:70vh;border-radius:60% 40
 /* ---------- 글꼴 (설정에서 선택) ---------- */
 @font-face{font-family:"HSYuji";src:url("fonts/yuji.woff") format("woff");font-display:swap}
 @font-face{font-family:"KyoboHand";src:url("fonts/kyobo.woff") format("woff");font-display:swap}
-:root{--font:"HSYuji"}
-html[data-font="kyobo"]{--font:"KyoboHand"}
+:root{--font:"HSYuji";--fs:"SCDream"}
+html[data-fm="kyobo"]{--font:"KyoboHand"}
 /* 화면 배율: 손글씨 글꼴이 작게 보여서 기본보다 크게 (글자 크기는 모두 rem) */
 html{font-size:19px}
-html[data-font="kyobo"]{font-size:19.5px}
-@media(max-width:760px){html{font-size:17.5px}html[data-font="kyobo"]{font-size:18px}}
+html[data-fs="kyobo"]{font-size:19.5px}
+@media(max-width:760px){html{font-size:17.5px}html[data-fs="kyobo"]{font-size:18px}}
 /* ---------- 설정 버튼 ---------- */
 .gear{position:fixed;top:10px;right:12px;z-index:40;width:40px;height:40px;border-radius:999px;border:1px solid var(--line);background:color-mix(in srgb,var(--white,#fff) 85%,transparent);backdrop-filter:blur(6px);display:grid;place-items:center;cursor:pointer;color:var(--mut);transition:color .2s,transform .3s}
 .gear:hover,.gear[aria-expanded="true"]{color:var(--rose-d);transform:rotate(30deg)}
@@ -440,8 +440,32 @@ html[data-view="x"] body.home main{padding-top:0}
 @font-face{font-family:"SCDream";src:url("fonts/scdream-6Bold.woff") format("woff");font-weight:600 700;font-display:swap}
 @font-face{font-family:"SCDream";src:url("fonts/scdream-7ExtraBold.woff") format("woff");font-weight:800;font-display:swap}
 @font-face{font-family:"SCDream";src:url("fonts/scdream-8Heavy.woff") format("woff");font-weight:900;font-display:swap}
-.xhome,.xhome button{font-family:"SCDream","Pretendard Variable",Pretendard,sans-serif}
+.xhome,.xhome button{font-family:var(--fs),"Pretendard Variable",Pretendard,sans-serif}
 .xhome .xlogo,.xhome .xbig{font-family:var(--font),"Pretendard Variable",sans-serif}
+
+/* ---------- 메인(로고·큰 제목) / 서브(본문) 글꼴 ---------- */
+@font-face{font-family:"Paperlogy";src:url("fonts/paperlogy-r.woff2") format("woff2");font-weight:400 600;font-display:swap}
+@font-face{font-family:"Paperlogy";src:url("fonts/paperlogy-eb.woff2") format("woff2");font-weight:700 900;font-display:swap}
+@font-face{font-family:"NSNeo";src:url("fonts/nsneo-r.woff2") format("woff2");font-weight:400 600;font-display:swap}
+@font-face{font-family:"NSNeo";src:url("fonts/nsneo-eb.woff2") format("woff2");font-weight:700 900;font-display:swap}
+@font-face{font-family:"NSRound";src:url("fonts/nsround-r.woff2") format("woff2");font-weight:400 600;font-display:swap}
+@font-face{font-family:"NSRound";src:url("fonts/nsround-eb.woff2") format("woff2");font-weight:700 900;font-display:swap}
+html[data-fs="yuji"]{--fs:"HSYuji"}
+html[data-fs="kyobo"]{--fs:"KyoboHand"}
+html[data-fs="scdream"]{--fs:"SCDream"}
+html[data-fs="paperlogy"]{--fs:"Paperlogy"}
+html[data-fs="nsneo"]{--fs:"NSNeo"}
+html[data-fs="nsround"]{--fs:"NSRound"}
+/* 고딕은 손글씨보다 커 보여서 기본 크기를 조금 낮춤 */
+html[data-fs="scdream"],html[data-fs="paperlogy"],html[data-fs="nsneo"],html[data-fs="nsround"]{font-size:17.5px}
+@media(max-width:760px){html[data-fs="scdream"],html[data-fs="paperlogy"],html[data-fs="nsneo"],html[data-fs="nsround"]{font-size:16.5px}}
+.logo,.mark,.xlogo,.xbig,h1,h2,.band-t,.q,.xq,.xtag,.quick h2,.code{font-family:var(--font),var(--fs),"Pretendard Variable",sans-serif}
+.setp{width:min(340px,calc(100vw - 24px));max-height:calc(100vh - 80px);overflow:auto}
+.setp-h small{font-weight:500;letter-spacing:0;margin-left:4px;color:var(--faint)}
+.setp-h:not(:first-child){margin-top:16px}
+.fonts.two{grid-template-columns:1fr 1fr}
+.fonts.two .fo b{font-size:1rem}
+.fonts.two .fo span{font-size:.75rem}
 </style>
 </head>
 <body class="home">
@@ -450,10 +474,19 @@ html[data-view="x"] body.home main{padding-top:0}
 </div>
 <button class="gear" id="b-set" aria-label="설정" aria-expanded="false" aria-controls="setp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4Z"/><path d="M19.4 13.5a7.6 7.6 0 0 0 0-3l2-1.6-2-3.4-2.4 1a7.6 7.6 0 0 0-2.6-1.5L14 2.5h-4l-.4 2.5A7.6 7.6 0 0 0 7 6.5l-2.4-1-2 3.4 2 1.6a7.6 7.6 0 0 0 0 3l-2 1.6 2 3.4 2.4-1a7.6 7.6 0 0 0 2.6 1.5l.4 2.5h4l.4-2.5a7.6 7.6 0 0 0 2.6-1.5l2.4 1 2-3.4Z"/></svg></button>
 <div class="setp" id="setp" hidden role="dialog" aria-label="설정">
-<p class="setp-h">글꼴</p>
-<div class="fonts" role="radiogroup" aria-label="글꼴">
+<p class="setp-h">메인 글꼴 <small>로고 · 큰 제목</small></p>
+<div class="fonts" role="radiogroup" aria-label="메인 글꼴" data-slot="fm">
 <button class="fo" role="radio" data-font="yuji" style="font-family:HSYuji"><b>HS유지체</b><span>여리고 낭만적인 손글씨</span></button>
 <button class="fo" role="radio" data-font="kyobo" style="font-family:KyoboHand"><b>교보 손글씨</b><span>단정한 손글씨</span></button>
+</div>
+<p class="setp-h">서브 글꼴 <small>본문 · 버튼 · 설명</small></p>
+<div class="fonts two" role="radiogroup" aria-label="서브 글꼴" data-slot="fs">
+<button class="fo" role="radio" data-font="scdream" style="font-family:SCDream"><b>에스코어 드림</b><span>부드럽고 고급스러움</span></button>
+<button class="fo" role="radio" data-font="paperlogy" style="font-family:Paperlogy"><b>페이퍼로지</b><span>모던하고 단단함</span></button>
+<button class="fo" role="radio" data-font="nsneo" style="font-family:NSNeo"><b>나눔스퀘어 네오</b><span>네모반듯 깔끔</span></button>
+<button class="fo" role="radio" data-font="nsround" style="font-family:NSRound"><b>나눔스퀘어 라운드</b><span>둥글고 다정함</span></button>
+<button class="fo" role="radio" data-font="yuji" style="font-family:HSYuji"><b>HS유지체</b><span>손글씨</span></button>
+<button class="fo" role="radio" data-font="kyobo" style="font-family:KyoboHand"><b>교보 손글씨</b><span>손글씨</span></button>
 </div>
 </div>
 <header class="top">
@@ -1068,16 +1101,19 @@ function go(id) {
 $("b-logo").onclick = () => go("s-home");
 
 // ---------- 설정: 글꼴 ----------
-const FONTS = ["yuji", "kyobo"];
-function setFont(f) {
-  if (!FONTS.includes(f)) f = FONTS[0];
-  document.documentElement.dataset.font = f;
-  document.querySelectorAll(".fo").forEach((b) => b.setAttribute("aria-checked", String(b.dataset.font === f)));
-  try { localStorage.setItem("toki-font", f); } catch (e) {}
+const FONT_OK = { fm: ["yuji", "kyobo"], fs: ["scdream", "paperlogy", "nsneo", "nsround", "yuji", "kyobo"] };
+const FONT_DEF = { fm: "yuji", fs: "scdream" };
+function setFont(slot, f) {
+  if (!FONT_OK[slot].includes(f)) f = FONT_DEF[slot];
+  document.documentElement.dataset[slot] = f;
+  document.querySelectorAll(`.fonts[data-slot="${slot}"] .fo`).forEach((x) => x.setAttribute("aria-checked", String(x.dataset.font === f)));
+  try { localStorage.setItem("toki-" + slot, f); } catch (e) {}
 }
-let savedFont = ""; try { savedFont = localStorage.getItem("toki-font") || ""; } catch (e) {}
-setFont(savedFont);
-document.querySelectorAll(".fo").forEach((b) => (b.onclick = () => setFont(b.dataset.font)));
+for (const slot of ["fm", "fs"]) {
+  let v = ""; try { v = localStorage.getItem("toki-" + slot) || (slot === "fm" ? localStorage.getItem("toki-font") : "") || ""; } catch (e) {}
+  setFont(slot, v);
+}
+document.querySelectorAll(".fonts .fo").forEach((x) => (x.onclick = () => setFont(x.closest(".fonts").dataset.slot, x.dataset.font)));
 const setp = $("setp"), bset = $("b-set");
 const openSet = (on) => { setp.hidden = !on; bset.setAttribute("aria-expanded", String(on)); };
 bset.onclick = (e) => { e.stopPropagation(); openSet(setp.hidden); };
